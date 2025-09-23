@@ -1,0 +1,25 @@
+/* 页面背景 */
+.login-page { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #e8f0ff 0%, #f7fbff 100%); overflow: hidden; }
+
+/* 背景装饰气泡 */
+.bg-circle { position: absolute; border-radius: 50%; filter: blur(40rpx); opacity: 0.5; }
+.circle-1 { width: 520rpx; height: 520rpx; background: #bcd6ff; top: -140rpx; right: -120rpx; }
+.circle-2 { width: 480rpx; height: 480rpx; background: #d2f0ff; bottom: -160rpx; left: -140rpx; }
+
+/* 中心登录卡片 */
+.card { width: 86%; max-width: 640rpx; background: #fff; border-radius: 24rpx; box-shadow: 0 24rpx 60rpx rgba(28, 86, 160, 0.16); padding: 56rpx 40rpx; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
+.card-glow { position:absolute; width:70%; height:160rpx; left:50%; transform:translateX(-50%); bottom:16%; background: radial-gradient(ellipse at center, rgba(74,144,226,0.25), rgba(255,255,255,0)); filter: blur(20rpx); }
+.logo { width: 120rpx; height: 120rpx; border-radius: 28rpx; background: #f2f7ff; display: flex; align-items: center; justify-content: center; font-size: 56rpx; margin-bottom: 24rpx; }
+.title-wrap { text-align: center; margin-bottom: 12rpx; }
+.title { font-size: 44rpx; font-weight: 700; color: #1f2d3d; }
+.subtitle { margin-top: 10rpx; color: #7b8a97; font-size: 26rpx; }
+
+.features { display: flex; gap: 16rpx; margin: 28rpx 0 40rpx; flex-wrap: wrap; justify-content: center; }
+.tag { background: #f5f8ff; color: #4A90E2; border: 2rpx solid #e0e9ff; padding: 10rpx 20rpx; border-radius: 999rpx; font-size: 24rpx; }
+
+/* 登录按钮 */
+.login-btn { width: 100%; height: 96rpx; border-radius: 16rpx; background: linear-gradient(135deg,#1abc9c,#16a085); color: #fff; font-size: 32rpx; box-shadow: 0 14rpx 28rpx rgba(22,160,133,0.26); border:none; display:flex; align-items:center; justify-content:center; padding:0; }
+.login-btn--hover { opacity: 0.94; }
+
+.note { margin-top: 24rpx; color: #9aa8b3; font-size: 22rpx; } 
+@media (max-width: 350px) { .login-btn { min-width: 300rpx; } } 

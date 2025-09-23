@@ -1,0 +1,125 @@
+<!--pages/admin/user-manage/user-manage.wxml-->
+<view class="container">
+  <view class="header">
+    <view class="title">用户授权</view>
+    <view class="subtitle">仅超级管理员可使用</view>
+  </view>
+
+  <view class="search-box">
+    <input placeholder="输入昵称关键字" value="{{searchKeyword}}" bindinput="onSearchInput" confirm-type="search" bindconfirm="onSearchConfirm" />
+    <button type="primary" loading="{{searching}}" bindtap="onSearchConfirm">搜索</button>
+  </view>
+
+  <view class="result-list" wx:if="{{results.length > 0}}">
+    <view class="result-item" wx:for="{{results}}" wx:key="_id">
+      <view class="user-info">
+        <view class="avatar">
+          <image wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <text wx:else class="avatar-placeholder">{{item.nickName ? item.nickName.charAt(0) : '?'}}</text>
+        </view>
+        <view class="user-details">
+          <text class="name">{{item.nickName || item._id}}</text>
+          <text class="role">角色：{{roleMap[item.role] || item.role || '未设置'}}</text>
+          <text wx:if="{{item.clubId && item.clubName}}" class="club">社团：{{item.clubName}}</text>
+          <text wx:elif="{{item.role === 'admin'}}" class="club no-club">⚠️ 未分配社团</text>
+        </view>
+      </view>
+      
+      <view class="actions">
+        <!-- 角色设置按钮 -->
+        <view class="role-buttons">
+          <button size="mini" 
+                  class="role-btn {{item.role === 'student' ? 'active' : ''}}"
+                  data-openid="{{item._id || item.openid}}" 
+                  data-role="student" 
+                  bindtap="onSetRoleTap">学生</button>
+          <button size="mini" 
+                  class="role-btn {{item.role === 'admin' ? 'active' : ''}}"
+                  data-openid="{{item._id || item.openid}}" 
+                  data-role="admin" 
+                  bindtap="onSetRoleTap">管理员</button>
+          <button size="mini" 
+                  class="role-btn {{item.role === 'superAdmin' ? 'active' : ''}}"
+                  data-openid="{{item._id || item.openid}}" 
+                  data-role="superAdmin" 
+                  bindtap="onSetRoleTap">超管</button>
+        </view>
+        
+        <!-- 社团和部门分配（仅管理员显示） -->
+        <view wx:if="{{item.role === 'admin'}}" class="club-assign">
+          <button size="mini" 
+                  type="default" 
+                  class="club-btn"
+                  data-openid="{{item._id || item.openid}}"
+                  data-nickname="{{item.nickName}}"
+                  data-current-club="{{item.clubId}}"
+                  bindtap="onAssignClubTap">
+            {{item.clubId ? '更换社团' : '分配社团'}}
+          </button>
+          
+          <view wx:if="{{item.clubId}}" class="dept-select">
+            <picker mode="selector" range="{{clubDepartments[item.clubId] || []}}" value="{{0}}" data-openid="{{item._id || item.openid}}" data-clubid="{{item.clubId}}" bindchange="onDeptChange">
+              <view class="dept-display">{{item.departmentName || '选择部门（可选）'}}</view>
+            </picker>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!searching && results.length === 0}}">请输入关键字进行搜索</view>
+
+  <!-- 社团选择弹窗 -->
+  <view wx:if="{{showClubModal}}" class="modal-overlay" bindtap="hideClubModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">选择社团</text>
+        <text class="modal-close" bindtap="hideClubModal">×</text>
+      </view>
+      
+      <view class="modal-body">
+        <text class="target-user">为管理员"{{currentUser.nickName}}"分配社团：</text>
+        
+        <view class="club-list">
+          <!-- 取消分配选项 -->
+          <view class="club-item {{selectedClubId === '' ? 'selected' : ''}}"
+                data-club-id=""
+                data-club-name=""
+                bindtap="onSelectClub">
+            <view class="club-info">
+              <view class="club-logo remove-club">🚫</view>
+              <view class="club-details">
+                <text class="club-name">取消分配</text>
+                <text class="club-desc">移除该管理员的社团分配</text>
+              </view>
+            </view>
+            <view wx:if="{{selectedClubId === ''}}" class="selected-icon">✓</view>
+          </view>
+          
+          <!-- 社团列表 -->
+          <view wx:for="{{clubs}}" wx:key="_id" 
+                class="club-item {{selectedClubId === item._id ? 'selected' : ''}}"
+                data-club-id="{{item._id}}"
+                data-club-name="{{item.name}}"
+                bindtap="onSelectClub">
+            <view class="club-info">
+              <image wx:if="{{item.logo}}" src="{{item.logo}}" class="club-logo" mode="aspectFill" />
+              <view class="club-logo club-placeholder" wx:else>{{item.name.charAt(0)}}</view>
+              <view class="club-details">
+                <text class="club-name">{{item.name}}</text>
+                <text class="club-desc">{{item.description || '暂无描述'}}</text>
+                <text class="club-status">状态：{{item.status === 'active' ? '启用' : '禁用'}}</text>
+              </view>
+            </view>
+            <view wx:if="{{selectedClubId === item._id}}" class="selected-icon">✓</view>
+          </view>
+        </view>
+      </view>
+      
+      <view class="modal-footer">
+        <button class="cancel-btn" bindtap="hideClubModal">取消</button>
+        <button type="primary" class="confirm-btn" bindtap="confirmAssignClub">确认分配</button>
+      </view>
+    </view>
+  </view>
+</view> 

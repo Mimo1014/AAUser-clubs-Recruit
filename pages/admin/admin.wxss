@@ -1,0 +1,40 @@
+/* pages/admin/admin.wxss */
+.container { background:#f6f7fb; min-height:100vh; }
+
+/* 顶部 Hero 卡片 */
+.hero { position:relative; height:280rpx; margin:16rpx; border-radius:20rpx; overflow:hidden; box-shadow:0 8rpx 24rpx rgba(0,0,0,0.08); }
+.hero-bg { width:100%; height:100%; filter: blur(10px) brightness(0.8); transform: scale(1.1); }
+.hero-overlay { position:absolute; inset:0; background:linear-gradient(135deg, rgba(74,144,226,0.45), rgba(53,122,189,0.45)); }
+.hero-content { position:absolute; left:24rpx; right:24rpx; bottom:24rpx; display:flex; align-items:center; gap:16rpx; }
+.hero-avatar { width:96rpx; height:96rpx; border-radius:16rpx; border:4rpx solid rgba(255,255,255,0.8); background:#fff; }
+.hero-text { display:flex; flex-direction:column; color:#fff; text-shadow:0 2rpx 8rpx rgba(0,0,0,0.15); }
+.hero-name { font-size:36rpx; font-weight:700; }
+.hero-role { font-size:24rpx; opacity:0.9; }
+
+/* 统计卡片 */
+.stats-cards { display:flex; gap:16rpx; margin:16rpx; }
+.stats-cards .card { flex:1; background:#fff; border-radius:16rpx; padding:24rpx; text-align:center; box-shadow:0 4rpx 16rpx rgba(0,0,0,0.06); }
+.stats-cards .num { font-size:40rpx; font-weight:700; color:#333; }
+.stats-cards .num.highlight { color:#4A90E2; }
+.stats-cards .label { display:block; margin-top:8rpx; color:#999; font-size:24rpx; }
+
+/* 菜单组 */
+.menu-section { margin: 0 16rpx; }
+.section-title { font-size:32rpx; font-weight:700; color:#333; margin:24rpx 8rpx; }
+.menu-group { background:#fff; border-radius:16rpx; box-shadow:0 4rpx 16rpx rgba(0,0,0,0.06); margin-bottom:16rpx; overflow:hidden; }
+.group-title { display:block; padding:24rpx; color:#666; font-size:26rpx; border-bottom:1px solid #f0f0f0; }
+.menu-item { position:relative; display:flex; align-items:center; padding:22rpx; border-bottom:1px solid #f5f6f7; text-decoration:none; }
+.menu-item:last-child { border-bottom:none; }
+.menu-icon { width:64rpx; height:64rpx; border-radius:12rpx; display:flex; align-items:center; justify-content:center; font-size:36rpx; background:linear-gradient(135deg,#eff4ff,#e8f0ff); margin-right:16rpx; }
+.menu-content { flex:1; display:flex; flex-direction:column; }
+.menu-title { font-size:30rpx; color:#333; font-weight:600; }
+.menu-desc { font-size:24rpx; color:#888; margin-top:4rpx; }
+.menu-arrow { color:#c0c4cc; font-size:40rpx; }
+.badge { position:absolute; right:64rpx; top:22rpx; background:#ff6b6b; color:#fff; border-radius:999rpx; padding:4rpx 12rpx; font-size:22rpx; }
+
+/* 快速操作 */
+.quick-actions { margin: 0 16rpx 24rpx; }
+.action-grid { display:flex; gap:16rpx; }
+.action-btn { flex:1; background:#fff; border-radius:16rpx; box-shadow:0 4rpx 16rpx rgba(0,0,0,0.06); padding:28rpx; display:flex; flex-direction:column; align-items:center; }
+.action-icon { font-size:36rpx; margin-bottom:10rpx; }
+.action-text { font-size:26rpx; color:#333; } 

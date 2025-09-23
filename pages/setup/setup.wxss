@@ -1,0 +1,251 @@
+/* pages/setup/setup.wxss */
+.container {
+  padding: 40rpx;
+  background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+  min-height: 100vh;
+  color: #333;
+}
+
+/* 头部 */
+.header {
+  text-align: center;
+  margin-bottom: 60rpx;
+  color: #fff;
+}
+
+.logo {
+  font-size: 120rpx;
+  margin-bottom: 20rpx;
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+/* 用户信息 */
+.user-info {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 40rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 8rpx 30rpx rgba(0,0,0,0.1);
+}
+
+.avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50rpx;
+  margin-right: 24rpx;
+}
+
+.user-details {
+  flex: 1;
+}
+
+.nickname {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.openid {
+  font-size: 24rpx;
+  color: #888;
+  word-break: break-all;
+}
+
+/* 登录区域 */
+.login-section {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 60rpx 40rpx;
+  margin-bottom: 40rpx;
+  text-align: center;
+  box-shadow: 0 8rpx 30rpx rgba(0,0,0,0.1);
+}
+
+.login-btn { background: linear-gradient(135deg,#4A90E2,#357ABD); color: #fff; border: none; border-radius: 50rpx; padding: 24rpx 48rpx; font-size: 32rpx; margin-bottom: 24rpx; display: flex; align-items: center; justify-content: center; box-shadow:0 10rpx 24rpx rgba(74,144,226,.25); }
+
+.login-icon {
+  margin-right: 12rpx;
+  font-size: 36rpx;
+}
+
+.login-tip {
+  font-size: 26rpx;
+  color: #888;
+}
+
+/* 设置选项 */
+.setup-section {
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 30rpx;
+  text-align: center;
+}
+
+.option-card { background:#fff; border-radius:20rpx; padding:30rpx; margin-bottom:20rpx; display:flex; align-items:center; box-shadow:0 8rpx 30rpx rgba(0,0,0,0.1); transition: transform .15s ease, box-shadow .15s ease; }
+.option-card:active { transform: scale(0.98); box-shadow:0 12rpx 30rpx rgba(0,0,0,0.12); }
+
+.option-icon {
+  font-size: 48rpx;
+  margin-right: 24rpx;
+}
+
+.option-content {
+  flex: 1;
+}
+
+.option-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.option-desc {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.4;
+}
+
+.option-arrow {
+  font-size: 32rpx;
+  color: #ccc;
+}
+
+/* 现有管理员 */
+.existing-admins {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 40rpx;
+  box-shadow: 0 8rpx 30rpx rgba(0,0,0,0.1);
+}
+
+.existing-admins .section-title {
+  color: #333;
+  text-align: left;
+  margin-bottom: 24rpx;
+}
+
+.admin-list {
+  /* 管理员列表样式 */
+}
+
+.admin-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.admin-item:last-child {
+  border-bottom: none;
+}
+
+.admin-info {
+  flex: 1;
+}
+
+.admin-name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 4rpx;
+}
+
+.admin-role {
+  font-size: 24rpx;
+  color: #888;
+}
+
+.admin-status {
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.admin-status.superAdmin {
+  background: #FFF7E6;
+  color: #FA8C16;
+}
+
+.admin-status.admin {
+  background: #E8F4FD;
+  color: #4A90E2;
+}
+
+/* 说明文本 */
+.instructions {
+  background: rgba(255,255,255,0.9);
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 8rpx 30rpx rgba(0,0,0,0.1);
+}
+
+.instruction-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.instruction-list {
+  /* 说明列表样式 */
+}
+
+.instruction-item {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 12rpx;
+}
+
+.instruction-item:last-child {
+  margin-bottom: 0;
+} 
+ 
+.footer-actions { display:flex; gap:16rpx; margin-top:30rpx; }
+.primary-btn { flex:1; height:92rpx; line-height:92rpx; border-radius:16rpx; background:linear-gradient(135deg,#20bf6b,#0fb976); color:#fff; font-size:32rpx; box-shadow:0 12rpx 24rpx rgba(15,185,118,.25); }
+.secondary-btn { flex:1; height:92rpx; line-height:92rpx; border-radius:16rpx; background:#fff; color:#4A90E2; border:1rpx solid #d9e6ff; } 
+ 
+/* 搜索与授权 */
+.existing-admins input {
+  width: 70%;
+  border: 1rpx solid #eee;
+  padding: 16rpx 20rpx;
+  border-radius: 12rpx;
+  margin-right: 12rpx;
+}
+.existing-admins button[size="mini"] {
+  margin-left: 8rpx;
+} 
+ 
+ 
+ 
+ 
+ 
+ 
+ 

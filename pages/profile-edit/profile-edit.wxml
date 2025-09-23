@@ -1,0 +1,16 @@
+<view class="page">
+  <view class="hero-card">
+    <image class="avatar-lg" src="{{previewAvatar || currentAvatar}}" mode="aspectFill"></image>
+    <button class="ghost-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">更换头像</button>
+  </view>
+
+  <view class="form-card">
+    <view class="input-item">
+      <text class="input-label">昵称</text>
+      <input class="input-control" type="nickname" placeholder="请输入昵称" value="{{nickname}}" bindinput="onNicknameInput" />
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+  <button class="save-btn" bindtap="onSave">保存</button>
+</view> 

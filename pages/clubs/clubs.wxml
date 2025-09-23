@@ -1,0 +1,75 @@
+<!--clubs.wxml-->
+<view class="container">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input">
+      <image class="search-icon" src="{{searchIcon}}"></image>
+      <input placeholder="搜索社团名称" bindinput="onSearchInput" value="{{searchKeyword}}" />
+    </view>
+  </view>
+
+  <!-- 分类筛选条 -->
+  <view class="category-bar">
+    <scroll-view scroll-x class="category-scroll" show-scrollbar="false">
+      <view class="category-item {{selectedCategory === item ? 'active' : ''}}" wx:for="{{categories}}" wx:key="*this" data-category="{{item}}" bindtap="onCategoryChange">{{item}}</view>
+    </scroll-view>
+  </view>
+
+  <!-- 社团列表 -->
+  <view class="clubs-list">
+    <view class="club-item" wx:for="{{filteredClubs}}" wx:key="_id" bindtap="goToClubDetail" data-club-id="{{item._id}}">
+      <view class="club-banner">
+        <image class="club-banner-img" src="{{item.bannerImage || defaultBanner}}" mode="aspectFill"></image>
+        <view class="club-logo-wrapper">
+          <image class="club-logo" src="{{item.logo || defaultLogo}}" mode="aspectFill"></image>
+        </view>
+      </view>
+      
+      <view class="club-content">
+        <view class="club-header">
+          <text class="club-name">{{item.name}}</text>
+          <view class="club-status active" wx:if="{{item.status === 'active'}}">
+            <text>招新中</text>
+          </view>
+        </view>
+        
+        <text class="club-description">{{item.description}}</text>
+        
+        <view class="club-departments" wx:if="{{item.departments && item.departments.length > 0}}">
+          <text class="departments-label">部门：</text>
+          <view class="department-tags">
+            <view class="department-tag" wx:for="{{item.departments}}" wx:key="id" wx:for-item="dept">
+              <text>{{dept.name}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 联系方式：独立换行展示 -->
+        <view class="club-contact" wx:if="{{item.contactText}}">
+          <image class="contact-icon" src="{{contactIcon}}"></image>
+          <text class="contact-text">{{item.contactText}}</text>
+        </view>
+        
+        <view class="club-footer">
+          <view class="club-members">
+            <text>成员：{{item.memberCount || 0}}</text>
+          </view>
+          <view class="apply-btn">
+            <text>立即报名</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{filteredClubs.length === 0 && !loading}}">
+    <image class="empty-icon" src="{{emptyIcon}}"></image>
+    <text class="empty-text">{{searchKeyword ? '没有找到相关社团' : '暂无社团信息'}}</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view> 

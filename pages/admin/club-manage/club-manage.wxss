@@ -1,0 +1,288 @@
+/* pages/admin/club-manage/club-manage.wxss */
+.container {
+  padding: 0;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* 头部操作栏 */
+.header-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  background: #fff;
+  border-bottom: 1rpx solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.create-btn {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg,#4A90E2,#357ABD);
+  color: #fff;
+  border: none;
+  border-radius: 50rpx;
+  padding: 16rpx 32rpx;
+  font-size: 28rpx;
+  box-shadow: 0 8rpx 20rpx rgba(74,144,226,0.25);
+}
+
+.plus-icon {
+  margin-right: 8rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+/* 搜索和筛选区域 */
+.search-section {
+  background: #fff;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #f8f9fa;
+  border-radius: 50rpx;
+  padding: 0 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 6rpx 18rpx rgba(0,0,0,0.04);
+}
+
+.search-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 20rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 80rpx;
+  font-size: 28rpx;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 20rpx;
+}
+
+.tab-item {
+  padding: 16rpx 32rpx;
+  border-radius: 50rpx;
+  font-size: 28rpx;
+  color: #666;
+  background: #f8f9fa;
+  transition: all 0.3s;
+}
+
+.tab-item.active {
+  background: #4A90E2;
+  color: #fff;
+}
+
+/* 社团列表 */
+.club-list {
+  padding: 20rpx;
+}
+
+.club-card {
+  background: #fff;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 20rpx rgba(0,0,0,0.05);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.club-card:active {
+  transform: scale(0.99);
+  box-shadow: 0 10rpx 24rpx rgba(0,0,0,0.06);
+}
+
+/* 社团头部信息 */
+.club-header {
+  display: flex;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.club-logo {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 20rpx;
+  margin-right: 24rpx;
+}
+
+.club-info {
+  flex: 1;
+}
+
+.club-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.club-desc {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.4;
+  margin-bottom: 16rpx;
+}
+
+.club-meta {
+  display: flex;
+  gap: 20rpx;
+  align-items: center;
+}
+
+.category {
+  background: #E8F4FD;
+  color: #4A90E2;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+}
+
+.member-count {
+  font-size: 24rpx;
+  color: #888;
+}
+
+.status {
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+.status.active {
+  background: #E8F5E8;
+  color: #52C41A;
+}
+
+.status.inactive {
+  background: #FFF2E8;
+  color: #FA8C16;
+}
+
+.status.pending {
+  background: #F0F0F0;
+  color: #888;
+}
+
+/* 社团统计 */
+.club-stats {
+  display: flex;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.stat-item {
+  flex: 1;
+  text-align: center;
+}
+
+.stat-number {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #4A90E2;
+  margin-bottom: 8rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: #888;
+}
+
+/* 操作按钮 */
+.club-actions {
+  display: flex;
+  padding: 30rpx;
+  gap: 20rpx;
+}
+
+.action-btn {
+  flex: 1;
+  height: 80rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6rpx 16rpx rgba(0,0,0,0.06);
+}
+
+.action-btn:active {
+  transform: translateY(1rpx);
+  opacity: .96;
+}
+
+.action-btn.primary {
+  background: #4A90E2;
+  color: #fff;
+}
+
+.action-btn.secondary {
+  background: #f8f9fa;
+  color: #333;
+  border: 1rpx solid #ddd;
+}
+
+.action-btn.danger {
+  background: #FF4D4F;
+  color: #fff;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 120rpx 60rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  margin: 40rpx 20rpx;
+}
+
+.empty-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #888;
+  margin-bottom: 40rpx;
+  display: block;
+}
+
+.create-btn-empty {
+  background: #4A90E2;
+  color: #fff;
+  border: none;
+  border-radius: 50rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+}
+
+/* 加载状态 */
+.loading-state {
+  text-align: center;
+  padding: 100rpx;
+  font-size: 28rpx;
+  color: #888;
+} 

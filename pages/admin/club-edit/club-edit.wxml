@@ -1,0 +1,85 @@
+<!--pages/admin/club-edit/club-edit.wxml-->
+<view class="container">
+  <view class="section">
+    <view class="section-title">基本信息</view>
+    <view class="form-item">
+      <text class="label">社团名称</text>
+      <input class="input" placeholder="请输入社团名称" value="{{formData.name}}" data-field="name" bindinput="onInputChange" />
+    </view>
+    <view class="form-item">
+      <text class="label">分类</text>
+      <picker mode="selector" range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+        <view class="picker">{{formData.category || '请选择分类'}}</view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="label">简介</text>
+      <textarea class="textarea" placeholder="一句话描述社团" value="{{formData.description}}" data-field="description" bindinput="onInputChange" />
+    </view>
+    <view class="form-item">
+      <text class="label">介绍</text>
+      <textarea class="textarea" placeholder="更详细的介绍" value="{{formData.introduction}}" data-field="introduction" bindinput="onInputChange" />
+    </view>
+    <view class="form-item">
+      <text class="label">招新要求</text>
+      <textarea class="textarea" placeholder="选填" value="{{formData.requirements}}" data-field="requirements" bindinput="onInputChange" />
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">形象图</view>
+    <view class="image-row">
+      <view class="image-card" bindtap="uploadLogo">
+        <image class="img" src="{{logoPreview || formData.logo || defaultLogo}}" mode="aspectFill"></image>
+        <text class="img-label">Logo</text>
+      </view>
+      <view class="image-card" bindtap="uploadBanner">
+        <image class="img" src="{{bannerImagePreview || formData.bannerImage || defaultBanner}}" mode="aspectFill"></image>
+        <text class="img-label">横幅</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">联系方式</view>
+    <view class="form-item">
+      <text class="label">QQ</text>
+      <input class="input" placeholder="选填" value="{{formData.contactInfo.qq}}" data-field="qq" bindinput="onContactChange" />
+    </view>
+    <view class="form-item">
+      <text class="label">微信</text>
+      <input class="input" placeholder="选填" value="{{formData.contactInfo.wechat}}" data-field="wechat" bindinput="onContactChange" />
+    </view>
+    <view class="form-item">
+      <text class="label">邮箱</text>
+      <input class="input" placeholder="选填" value="{{formData.contactInfo.email}}" data-field="email" bindinput="onContactChange" />
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">部门设置</view>
+    <view class="dept-list">
+      <view class="dept-item" wx:for="{{formData.departments}}" wx:key="index" data-index="{{index}}">
+        <input class="input" placeholder="部门名称" value="{{item.name}}" data-field="name" data-index="{{index}}" bindinput="onDepartmentChange" />
+        <textarea class="textarea" placeholder="部门介绍" value="{{item.description}}" data-field="description" data-index="{{index}}" bindinput="onDepartmentChange" />
+        <textarea class="textarea" placeholder="招新要求（选填）" value="{{item.requirements}}" data-field="requirements" data-index="{{index}}" bindinput="onDepartmentChange" />
+        <view class="form-row">
+          <view class="form-group half">
+            <text class="label required">社员名额</text>
+            <input class="input" type="number" placeholder="必填" value="{{item.maxMembers}}" data-index="{{index}}" data-field="maxMembers" bindinput="onDepartmentChange" />
+          </view>
+          <view class="form-group half">
+            <text class="label required">干事名额</text>
+            <input class="input" type="number" placeholder="必填" value="{{item.maxOfficers}}" data-index="{{index}}" data-field="maxOfficers" bindinput="onDepartmentChange" />
+          </view>
+        </view>
+        <button class="btn danger" size="mini" data-index="{{index}}" bindtap="deleteDepartment">删除</button>
+      </view>
+      <button class="btn" bindtap="addDepartment">新增部门</button>
+    </view>
+  </view>
+
+  <view class="footer">
+    <button class="primary" loading="{{submitting}}" bindtap="saveClub">保存</button>
+  </view>
+</view>

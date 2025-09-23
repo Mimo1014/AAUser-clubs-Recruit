@@ -1,0 +1,544 @@
+/* pages/admin/review/review.wxss */
+.container {
+  background: #f8f9fa;
+  min-height: 100vh;
+  padding-bottom: 20rpx;
+}
+
+/* 头部统计 */
+.header-stats {
+  display: flex;
+  padding: 30rpx;
+  gap: 20rpx;
+}
+
+.stat-item {
+  flex: 1;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx 20rpx;
+  text-align: center;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
+}
+
+.stat-number {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #4A90E2;
+  margin-bottom: 8rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 筛选器 */
+.filter-section {
+  background: #fff;
+  margin: 0 30rpx 20rpx;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
+}
+
+.filter-row {
+  display: flex;
+  gap: 20rpx;
+  flex-wrap: wrap;
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  background: #f5f7fa;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  min-width: 200rpx;
+}
+
+.filter-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-right: 10rpx;
+}
+
+.filter-value {
+  font-size: 28rpx;
+  color: #4A90E2;
+  flex: 1;
+}
+
+.filter-arrow {
+  font-size: 20rpx;
+  color: #999;
+  margin-left: 10rpx;
+}
+
+/* 批量操作 */
+.batch-actions {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #eee;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.batch-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.batch-btn {
+  font-size: 24rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 8rpx;
+  border: none;
+}
+
+.batch-btn.approve {
+  background: #52C41A;
+  color: #fff;
+}
+
+.batch-btn.reject {
+  background: #FF4D4F;
+  color: #fff;
+}
+
+.batch-btn.clear {
+  background: #d9d9d9;
+  color: #666;
+}
+
+/* 申请列表 */
+.application-list {
+  margin: 0 30rpx;
+}
+
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 100rpx 50rpx;
+  background: #fff;
+  border-radius: 16rpx;
+}
+
+.empty-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 30rpx;
+}
+
+.empty-text {
+  display: block;
+  font-size: 32rpx;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 申请项 */
+.app-item { background:#fff; border-radius:16rpx; margin:12rpx 0; padding:20rpx; box-shadow:0 6rpx 18rpx rgba(0,0,0,0.06); }
+.select-all { display:flex; align-items:center; gap:8rpx; }
+.select-icon { width:56rpx; display:flex; align-items:center; justify-content:center; }
+.bullet { width: 32rpx; height: 32rpx; border-radius: 16rpx; border: 2rpx solid #d9d9d9; background:#fff; display:flex; align-items:center; justify-content:center; }
+/* 选中时使用浅底+深色对勾，提升可视性 */
+.bullet.is-checked { background:#eaf2ff; border-color:#4A90E2; }
+.check { color:#4A90E2; font-size: 26rpx; line-height: 1; font-weight: 700; }
+.app-item.selected { border: 2rpx solid #4A90E2; box-shadow: 0 4rpx 12rpx rgba(74,144,226,0.15); }
+
+/* 优化 checkbox 区域的视觉权重 */
+.app-item checkbox::after { }
+.app-item checkbox + .app-content {}
+
+.app-content {
+  flex: 1;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20rpx;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.user-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+}
+
+.user-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-size: 32rpx;
+  color: #333;
+  font-weight: bold;
+  margin-bottom: 5rpx;
+}
+
+.user-type {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.status-badge { padding:8rpx 14rpx; border-radius:20rpx; font-size:22rpx; }
+.status-badge.pending { background:#fff7e6; color:#faad14; }
+.status-badge.approved { background:#e6fffb; color:#13c2c2; }
+.status-badge.rejected { background:#fff1f0; color:#f5222d; }
+.status-badge.interview {
+  background: #e6f7ff;
+  color: #1890ff;
+}
+
+.app-info {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+  font-size: 24rpx;
+  color: #666;
+}
+
+.club-name {
+  color: #4A90E2;
+  font-weight: bold;
+}
+
+.app-preview {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.preview-label {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.preview-photo {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 8rpx;
+}
+
+.app-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  min-width: 160rpx;
+  align-items: stretch;
+}
+
+.action-row {
+  display: flex;
+  gap: 8rpx;
+}
+
+.action-btn {
+  font-size: 22rpx !important;
+  border-radius: 8rpx;
+  border: none;
+  padding: 10rpx 16rpx !important;
+  white-space: nowrap;
+}
+
+.action-row .action-btn {
+  flex: 1;
+}
+
+.action-btn.detail {
+  background: #1890FF;
+  color: #fff;
+}
+
+.action-btn.approve {
+  background: #52C41A;
+  color: #fff;
+}
+
+.action-btn.reject {
+  background: #FF4D4F;
+  color: #fff;
+}
+
+.action-btn.interview {
+  background: #1890ff;
+  color: #fff;
+}
+
+/* 加载更多 */
+.load-more {
+  text-align: center;
+  padding: 30rpx;
+}
+
+.load-btn {
+  background: #4A90E2;
+  color: #fff;
+  border-radius: 8rpx;
+  border: none;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+}
+
+.loading {
+  text-align: center;
+  padding: 30rpx;
+  color: #666;
+  font-size: 28rpx;
+}
+
+/* 弹窗样式 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx;
+}
+
+.detail-modal, .interview-modal, .review-modal {
+  background: #fff;
+  border-radius: 20rpx;
+  width: 100%;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 审核结果显示 */
+.result-display {
+  padding: 20rpx 30rpx;
+  border-radius: 8rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.result-display.approved {
+  background: rgba(82, 196, 26, 0.1);
+  color: #52C41A;
+  padding: 12rpx 20rpx;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.result-display.rejected {
+  background: rgba(255, 77, 79, 0.1);
+  color: #FF4D4F;
+  padding: 12rpx 20rpx;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+/* 字符计数 */
+.char-count {
+  text-align: right;
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 10rpx;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 40rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.modal-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.modal-close {
+  font-size: 36rpx;
+  color: #999;
+  padding: 10rpx;
+}
+
+.modal-content {
+  flex: 1;
+  padding: 40rpx;
+  overflow-y: auto;
+}
+
+.detail-section {
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.detail-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+}
+
+.info-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-name {
+  font-size: 32rpx;
+  color: #333;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.info-desc {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.content-item {
+  margin-bottom: 30rpx;
+}
+
+.content-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 10rpx;
+  display: block;
+}
+
+.content-text {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+  display: block;
+}
+
+.content-photo {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 12rpx;
+}
+
+.review-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.review-status, .review-time, .review-note {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 20rpx;
+  padding: 40rpx;
+  border-top: 1rpx solid #eee;
+}
+
+.modal-btn { border-radius:12rpx; }
+.modal-btn.approve {
+  background: #52C41A;
+  color: #fff;
+}
+
+.modal-btn.reject {
+  background: #FF4D4F;
+  color: #fff;
+}
+
+.modal-btn.interview {
+  background: #FA8C16;
+  color: #fff;
+}
+
+.modal-btn.cancel {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.modal-btn.confirm {
+  background: #4A90E2;
+  color: #fff;
+}
+
+/* 面试通知表单 */
+.form-content {
+  padding: 40rpx;
+}
+
+.form-group {
+  margin-bottom: 30rpx;
+}
+
+.form-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 10rpx;
+  display: block;
+}
+
+.form-input {
+  width: 100%;
+  padding: 24rpx;
+  border: 1rpx solid #ddd;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 120rpx;
+  padding: 24rpx;
+  border: 1rpx solid #ddd;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+} 

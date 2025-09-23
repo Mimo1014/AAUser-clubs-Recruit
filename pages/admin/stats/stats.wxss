@@ -1,0 +1,467 @@
+/* pages/admin/stats/stats.wxss */
+.container {
+  background: #f8f9fa;
+  min-height: 100vh;
+  padding: 0 30rpx 30rpx 30rpx;
+}
+
+/* 页面标题 */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 0;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 30rpx;
+}
+
+.page-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.header-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.refresh-btn { background: linear-gradient(135deg,#4A90E2,#357ABD); color: white; border: none; border-radius: 8rpx; padding: 10rpx 20rpx; font-size: 24rpx; display: flex; align-items: center; gap: 10rpx; box-shadow: 0 6rpx 16rpx rgba(74,144,226,0.25); }
+
+.refresh-btn[disabled] {
+  background: #ccc;
+}
+
+.rotating {
+  animation: rotate 1s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400rpx;
+}
+
+.loading-text {
+  color: #666;
+  font-size: 28rpx;
+}
+
+/* 主要内容 */
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 30rpx;
+}
+
+/* 筛选区域 */
+.filter-section {
+  background: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.filter-label {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.date-picker {
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 6rpx;
+  padding: 15rpx 20rpx;
+  font-size: 24rpx;
+  color: #333;
+  min-width: 200rpx;
+}
+
+.date-separator {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.filter-btn, .clear-btn {
+  border-radius: 6rpx;
+  font-size: 24rpx;
+}
+
+.filter-btn {
+  background: #007aff;
+  color: white;
+}
+
+.clear-btn {
+  background: #f5f5f5;
+  color: #666;
+  border: 1px solid #ddd;
+}
+
+/* 概览统计 */
+.overview-section {
+  background: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+}
+
+.overview-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 30rpx;
+}
+
+.stats-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200rpx, 1fr));
+  gap: 20rpx;
+}
+
+.stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12rpx; padding: 30rpx 20rpx; text-align: center; color: white; position: relative; overflow: hidden; transition: transform .15s ease, box-shadow .15s ease; box-shadow: 0 8rpx 20rpx rgba(0,0,0,0.06); }
+.stat-card:active { transform: scale(0.98); box-shadow: 0 12rpx 24rpx rgba(0,0,0,0.08); }
+
+.stat-card.pending {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.stat-card.approved {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.stat-card.rejected {
+  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.stat-number {
+  font-size: 48rpx;
+  font-weight: bold;
+  margin-bottom: 10rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+
+/* 详细统计 */
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 30rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 图表容器 */
+.chart-container { background: white; border-radius: 12rpx; padding: 30rpx; box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05); transition: box-shadow .15s ease; }
+.chart-container:active { box-shadow: 0 10rpx 24rpx rgba(0,0,0,0.06); }
+
+.chart-title {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 30rpx;
+  padding-bottom: 15rpx;
+  border-bottom: 1px solid #eee;
+}
+
+/* 柱状图 */
+.chart-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.chart-bar {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.bar-label {
+  font-size: 24rpx;
+  color: #666;
+  min-width: 120rpx;
+  text-align: right;
+}
+
+.bar-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+  background: #f5f5f5;
+  border-radius: 6rpx;
+  overflow: hidden;
+  height: 40rpx;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #007aff, #00c9ff);
+  border-radius: 6rpx;
+  transition: width 0.3s ease;
+  min-width: 2rpx;
+}
+
+.bar-fill.pending {
+  background: linear-gradient(90deg, #f093fb, #f5576c);
+}
+
+.bar-fill.approved {
+  background: linear-gradient(90deg, #4facfe, #00f2fe);
+}
+
+.bar-fill.rejected {
+  background: linear-gradient(90deg, #43e97b, #38f9d7);
+}
+
+.bar-value {
+  position: absolute;
+  right: 15rpx;
+  font-size: 22rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 社团统计列表 */
+.club-stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.club-stat-item {
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  padding: 25rpx;
+  border-left: 4rpx solid #007aff;
+}
+
+.club-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15rpx;
+}
+
+.club-name {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.club-rate {
+  font-size: 22rpx;
+  color: #007aff;
+  font-weight: 500;
+}
+
+.club-numbers {
+  display: flex;
+  gap: 25rpx;
+  font-size: 22rpx;
+}
+
+.club-numbers .total { color: #666; }
+.club-numbers .approved { color: #52c41a; }
+.club-numbers .pending { color: #faad14; }
+.club-numbers .rejected { color: #ff4d4f; }
+
+/* 趋势分析 */
+.trend-section {
+  background: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+}
+
+.trend-controls {
+  display: flex;
+  gap: 20rpx;
+}
+
+.trend-period {
+  font-size: 24rpx;
+  color: #666;
+  padding: 10rpx 20rpx;
+  border-radius: 6rpx;
+  border: 1px solid #ddd;
+  cursor: pointer;
+}
+
+.trend-period.active {
+  background: #007aff;
+  color: white;
+  border-color: #007aff;
+}
+
+.trend-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8rpx;
+  padding: 30rpx 0;
+  overflow-x: auto;
+  height: 200rpx;
+}
+
+.trend-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 60rpx;
+}
+
+.trend-date {
+  font-size: 20rpx;
+  color: #999;
+  text-align: center;
+  writing-mode: horizontal-tb;
+}
+
+.trend-bars {
+  position: relative;
+  height: 120rpx;
+  width: 30rpx;
+  display: flex;
+  align-items: flex-end;
+}
+
+.trend-bar {
+  position: absolute;
+  bottom: 0;
+  border-radius: 4rpx 4rpx 0 0;
+  transition: height 0.3s ease;
+}
+
+.trend-bar.total {
+  width: 100%;
+  background: rgba(0, 122, 255, 0.3);
+}
+
+.trend-bar.approved {
+  width: 60%;
+  left: 20%;
+  background: #007aff;
+}
+
+.trend-value {
+  font-size: 20rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 导出功能 */
+.export-section {
+  background: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+}
+
+.export-options {
+  display: flex;
+  gap: 20rpx;
+  flex-wrap: wrap;
+}
+
+.export-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  padding: 20rpx 30rpx;
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+/* 导出弹窗 */
+.export-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.export-modal-content {
+  background: white;
+  border-radius: 12rpx;
+  padding: 40rpx;
+  margin: 0 40rpx;
+  max-width: 500rpx;
+  width: 100%;
+}
+
+.export-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.export-progress {
+  text-align: center;
+  color: #666;
+  font-size: 26rpx;
+  margin-bottom: 30rpx;
+}
+
+.export-actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* 响应式设计 */
+@media (max-width: 768rpx) {
+  .stats-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .filter-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .trend-chart {
+    gap: 4rpx;
+  }
+  
+  .trend-item {
+    min-width: 40rpx;
+  }
+} 

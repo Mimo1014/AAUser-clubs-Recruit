@@ -1,0 +1,162 @@
+<!--stats.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">数据统计</text>
+    <view class="header-actions">
+      <button class="refresh-btn" bind:tap="refreshData" disabled="{{loading}}">
+        <text class="{{loading ? 'rotating' : ''}}">🔄</text>
+        刷新
+      </button>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <text class="loading-text">数据加载中...</text>
+  </view>
+
+  <!-- 主要内容 -->
+  <view wx:else class="main-content">
+    
+    <!-- 时间筛选 -->
+    <view class="filter-section">
+      <view class="filter-item">
+        <text class="filter-label">时间范围：</text>
+        <picker mode="date" value="{{dateRange.start}}" bind:change="onStartDateChange">
+          <view class="date-picker">{{dateRange.start || '开始日期'}}</view>
+        </picker>
+        <text class="date-separator">至</text>
+        <picker mode="date" value="{{dateRange.end}}" bind:change="onEndDateChange">
+          <view class="date-picker">{{dateRange.end || '结束日期'}}</view>
+        </picker>
+        <button class="filter-btn" bind:tap="applyDateFilter" size="mini">应用</button>
+        <button class="clear-btn" bind:tap="clearDateFilter" size="mini">清除</button>
+      </view>
+    </view>
+
+    <!-- 概览统计卡片 -->
+    <view class="overview-section">
+      <view class="overview-title">数据概览</view>
+      <view class="stats-cards">
+        <view class="stat-card">
+          <view class="stat-number">{{overviewStats.total}}</view>
+          <view class="stat-label">总申请数</view>
+        </view>
+        <view class="stat-card pending">
+          <view class="stat-number">{{overviewStats.pending}}</view>
+          <view class="stat-label">待审核</view>
+        </view>
+        <view class="stat-card approved">
+          <view class="stat-number">{{overviewStats.approved}}</view>
+          <view class="stat-label">已通过</view>
+        </view>
+        <view class="stat-card rejected">
+          <view class="stat-number">{{overviewStats.rejected}}</view>
+          <view class="stat-label">已拒绝</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 详细统计 -->
+    <view class="detail-section">
+      <view class="section-title">详细统计</view>
+      
+      <!-- 状态分布 -->
+      <view class="chart-container">
+        <view class="chart-title">申请状态分布</view>
+        <view class="chart-content">
+          <view wx:for="{{statusChartData}}" wx:key="status" class="chart-bar">
+            <view class="bar-label">{{item.label}}</view>
+            <view class="bar-container">
+              <view class="bar-fill {{item.status}}" style="width: {{item.percentage}}%"></view>
+              <text class="bar-value">{{item.count}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 申请类型分布 -->
+      <view class="chart-container">
+        <view class="chart-title">申请类型分布</view>
+        <view class="chart-content">
+          <view wx:for="{{typeChartData}}" wx:key="type" class="chart-bar">
+            <view class="bar-label">{{item.label}}</view>
+            <view class="bar-container">
+              <view class="bar-fill" style="width: {{item.percentage}}%"></view>
+              <text class="bar-value">{{item.count}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 社团统计（仅超级管理员） -->
+      <view wx:if="{{userRole === 'superAdmin'}}" class="chart-container">
+        <view class="chart-title">社团申请统计</view>
+        <view class="club-stats-list">
+          <view wx:for="{{clubStats}}" wx:key="_id" class="club-stat-item">
+            <view class="club-info">
+              <text class="club-name">{{item.name}}</text>
+              <text class="club-rate">通过率: {{item.approvalRate}}%</text>
+            </view>
+            <view class="club-numbers">
+              <text class="total">总数: {{item.totalApplications}}</text>
+              <text class="approved">通过: {{item.approvedCount}}</text>
+              <text class="pending">待审: {{item.pendingCount}}</text>
+              <text class="rejected">拒绝: {{item.rejectedCount}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 趋势分析 -->
+    <view class="trend-section">
+      <view class="section-title">
+        <text>申请趋势</text>
+        <view class="trend-controls">
+          <text class="trend-period {{trendDays === 7 ? 'active' : ''}}" bind:tap="changeTrendPeriod" data-days="7">7天</text>
+          <text class="trend-period {{trendDays === 30 ? 'active' : ''}}" bind:tap="changeTrendPeriod" data-days="30">30天</text>
+          <text class="trend-period {{trendDays === 90 ? 'active' : ''}}" bind:tap="changeTrendPeriod" data-days="90">90天</text>
+        </view>
+      </view>
+      
+      <view class="trend-chart">
+        <view wx:for="{{trendData}}" wx:key="date" class="trend-item">
+          <view class="trend-date">{{item.dateLabel}}</view>
+          <view class="trend-bars">
+            <view class="trend-bar total" style="height: {{item.totalHeight}}rpx" title="总数: {{item.total}}"></view>
+            <view class="trend-bar approved" style="height: {{item.approvedHeight}}rpx" title="通过: {{item.approved}}"></view>
+          </view>
+          <view class="trend-value">{{item.total}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 导出功能 -->
+    <view class="export-section">
+      <view class="section-title">数据导出</view>
+      <view class="export-options">
+        <button class="export-btn" bind:tap="exportData" data-type="applications">
+          📊 导出申请数据
+        </button>
+        <button wx:if="{{userRole === 'superAdmin'}}" class="export-btn" bind:tap="exportData" data-type="clubs">
+          🏢 导出社团数据
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 导出进度弹窗 -->
+  <view wx:if="{{exportProgress.show}}" class="export-modal">
+    <view class="export-modal-content">
+      <view class="export-title">数据导出中</view>
+      <view class="export-progress">
+        <text>{{exportProgress.text}}</text>
+      </view>
+      <view class="export-actions">
+        <button wx:if="{{exportProgress.completed}}" bind:tap="closeExportModal" size="mini">关闭</button>
+      </view>
+    </view>
+  </view>
+</view> 

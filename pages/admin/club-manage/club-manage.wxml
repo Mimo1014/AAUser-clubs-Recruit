@@ -1,0 +1,96 @@
+<!--pages/admin/club-manage/club-manage.wxml-->
+<view class="container">
+  <!-- 头部操作栏 -->
+  <view class="header-actions">
+    <view class="title">社团管理</view>
+    <button class="create-btn" bindtap="goToCreateClub" wx:if="{{userRole === 'superAdmin'}}">
+      <text class="plus-icon">+</text>
+      <text>创建社团</text>
+    </button>
+  </view>
+
+  <!-- 搜索和筛选 -->
+  <view class="search-section">
+    <view class="search-box">
+      <image class="search-icon" src="{{searchIcon}}" mode="aspectFit"></image>
+      <input class="search-input" placeholder="搜索社团名称" bindinput="onSearchInput" value="{{searchKeyword}}" />
+    </view>
+    
+    <view class="filter-tabs">
+      <view class="tab-item {{selectedStatus === item ? 'active' : ''}}" 
+            wx:for="{{statusTabs}}" 
+            wx:key="*this" 
+            bindtap="onStatusChange" 
+            data-status="{{item}}">
+        {{item}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 社团列表 -->
+  <view class="club-list" wx:if="{{!loading}}">
+    <view class="club-card" wx:for="{{filteredClubs}}" wx:key="_id">
+      <!-- 社团基本信息 -->
+      <view class="club-header">
+        <image class="club-logo" src="{{item.logo || defaultLogo}}" mode="aspectFill"></image>
+        <view class="club-info">
+          <view class="club-name">{{item.name}}</view>
+          <view class="club-desc">{{item.description}}</view>
+          <view class="club-meta">
+            <text class="category">{{item.category}}</text>
+            <text class="member-count">成员: {{item.memberCount || 0}}</text>
+            <text class="status {{item.status}}">{{statusMap[item.status]}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 社团统计信息 -->
+      <view class="club-stats">
+        <view class="stat-item">
+          <text class="stat-number">{{item.applicationCount || 0}}</text>
+          <text class="stat-label">申请数</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-number">{{item.pendingCount || 0}}</text>
+          <text class="stat-label">待审核</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-number">{{item.departmentCount || 0}}</text>
+          <text class="stat-label">部门数</text>
+        </view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="club-actions">
+        <button class="action-btn secondary" bindtap="viewApplications" data-club-id="{{item._id}}">
+          查看申请
+        </button>
+        <button class="action-btn secondary" bindtap="editClub" data-club-id="{{item._id}}" 
+                wx:if="{{userRole === 'superAdmin' || item.adminOpenid === userOpenid}}">
+          编辑
+        </button>
+        <button class="action-btn {{item.status === 'active' ? 'danger' : 'primary'}}" 
+                bindtap="toggleClubStatus" 
+                data-club-id="{{item._id}}" 
+                data-status="{{item.status}}"
+                wx:if="{{userRole === 'superAdmin'}}">
+          {{item.status === 'active' ? '禁用' : '启用'}}
+        </button>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{filteredClubs.length === 0}}">
+      <image class="empty-icon" src="{{emptyIcon}}" mode="aspectFit"></image>
+      <text class="empty-text">暂无社团数据</text>
+      <button class="create-btn-empty" bindtap="goToCreateClub" wx:if="{{userRole === 'superAdmin'}}">
+        创建第一个社团
+      </button>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view> 

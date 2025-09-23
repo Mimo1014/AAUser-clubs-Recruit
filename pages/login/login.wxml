@@ -1,0 +1,25 @@
+<view class="login-page">
+  <view class="bg-circle circle-1"></view>
+  <view class="bg-circle circle-2"></view>
+
+  <view class="card">
+    <view class="logo">🎓</view>
+    <view class="title-wrap">
+      <text class="title">百团大战</text>
+      <text class="subtitle">校园社团报名与管理平台</text>
+    </view>
+
+    <view class="features">
+      <view class="tag">快速报名</view>
+      <view class="tag">社团展示</view>
+      <view class="tag">管理员审核</view>
+    </view>
+
+    <button class="login-btn" hover-class="login-btn--hover" bindtap="getUserProfile">
+      微信一键登录
+    </button>
+
+    <view class="note">登录即代表同意《用户协议》和《隐私政策》</view>
+  </view>
+  <view class="card-glow"></view>
+</view> 

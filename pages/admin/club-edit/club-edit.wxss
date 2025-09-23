@@ -1,0 +1,22 @@
+/* pages/admin/club-edit/club-edit.wxss */
+.container{padding:24rpx}
+.section{background:#fff;border-radius:16rpx;padding:24rpx;margin-bottom:24rpx;box-shadow:0 8rpx 24rpx rgba(0,0,0,.04)}
+.section-title{font-size:28rpx;font-weight:600;margin-bottom:16rpx;color:#333;position:relative}
+.section-title::before{content:'';position:absolute;left:-10rpx;top:50%;width:6rpx;height:60%;background:#4A90E2;border-radius:6rpx;transform:translateY(-50%)}
+.form-item{margin-bottom:20rpx}
+.label{display:block;color:#6b7280;margin-bottom:8rpx}
+.input,.picker{background:#f8fafc;border-radius:12rpx;padding:20rpx 24rpx}
+.textarea{background:#f8fafc;border-radius:12rpx;padding:20rpx 24rpx;min-height:120rpx}
+.image-row{display:flex;gap:20rpx}
+.image-card{flex:1;background:#f8fafc;border-radius:16rpx;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16rpx;transition:transform .15s ease, box-shadow .15s ease}
+.image-card:active{transform:scale(.98);box-shadow:0 10rpx 24rpx rgba(0,0,0,.06)}
+.img{width:100%;height:200rpx;border-radius:12rpx}
+.img-label{margin-top:8rpx;color:#6b7280}
+.dept-item{background:#f8fafc;border-radius:12rpx;padding:16rpx;margin-bottom:12rpx}
+.btn{background:#eef2ff;border-radius:12rpx;color:#4A90E2;padding:16rpx 20rpx;box-shadow:0 6rpx 16rpx rgba(0,0,0,.06)}
+.btn:active{transform:translateY(1rpx);opacity:.96}
+.btn.danger{background:#fee2e2;color:#ef4444;display:inline-flex;align-items:center;justify-content:center;margin:12rpx auto 0}
+.footer{position:sticky;bottom:0;padding:16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -8rpx 24rpx rgba(0,0,0,.06)}
+.primary{width:auto;min-width:420rpx;padding:0 40rpx;height:92rpx;line-height:92rpx;border-radius:16rpx;background:linear-gradient(135deg,#4A90E2,#357ABD);color:#fff;font-size:32rpx;box-shadow:0 12rpx 24rpx rgba(74,144,226,.25);display:flex;align-items:center;justify-content:center;margin:0 auto}
+.form-row{display:flex;gap:20rpx}
+.form-group.half{flex:1}

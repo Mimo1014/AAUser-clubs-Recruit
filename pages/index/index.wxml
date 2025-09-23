@@ -1,0 +1,102 @@
+<!--index.wxml-->
+<view class="container">
+  <!-- 头部横幅 -->
+  <view class="header">
+    <view class="banner">
+      <image class="banner-bg" src="{{bannerImage}}" mode="aspectFill"></image>
+      <view class="banner-content">
+        <text class="banner-title">百团大战</text>
+        <text class="banner-subtitle">发现你的兴趣，找到你的归属</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户信息卡片 -->
+  <view class="user-card" wx:if="{{userInfo}}">
+    <view class="user-info">
+      <view class="avatar-wrapper">
+        <image wx:if="{{userInfo.avatarUrl}}" class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+        <open-data wx:else class="avatar" type="userAvatarUrl"></open-data>
+      </view>
+      <view class="user-text">
+        <text class="nickname" wx:if="{{userInfo.nickName && userInfo.nickName !== '微信用户'}}">{{userInfo.nickName}}</text>
+        <open-data wx:else class="nickname" type="userNickName"></open-data>
+        <text class="role">{{roleText}}</text>
+      </view>
+    </view>
+    <view class="stats">
+      <view class="stat-item">
+        <text class="stat-number">{{myApplications.length || 0}}</text>
+        <text class="stat-label">我的申请</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 登录提示 -->
+  <view class="login-tip" wx:if="{{!userInfo}}">
+    <button class="login-btn" bindtap="getUserProfile">
+      <image class="login-icon" src="{{wechatIcon}}"></image>
+      <text>微信登录</text>
+    </button>
+  </view>
+
+  <!-- 管理员设置提示：仅在系统内还没有任何超级管理员时显示 -->
+  <view class="admin-setup-tip" wx:if="{{userInfo && showInitSetup}}">
+    <view class="setup-card">
+      <view class="setup-icon">⚙️</view>
+      <view class="setup-content">
+        <text class="setup-title">系统初始化</text>
+        <text class="setup-desc">设置管理员权限，开始使用管理功能</text>
+      </view>
+      <button class="setup-btn" bindtap="goToSetup">立即设置</button>
+    </view>
+  </view>
+
+  <!-- 快速入口 -->
+  <view class="quick-actions" wx:if="{{userInfo}}">
+    <view class="section-title">快速入口</view>
+    <view class="action-grid">
+      <navigator class="action-item" url="/pages/clubs/clubs" open-type="switchTab">
+        <image class="action-icon" src="{{clubsIcon}}"></image>
+        <text class="action-text">浏览社团</text>
+      </navigator>
+      <navigator class="action-item" url="/pages/profile/profile" open-type="switchTab">
+        <image class="action-icon" src="{{profileIcon}}"></image>
+        <text class="action-text">我的申请</text>
+      </navigator>
+      <navigator class="action-item" url="/pages/admin/admin" wx:if="{{userRole !== 'student'}}">
+        <image class="action-icon" src="{{adminIcon}}"></image>
+        <text class="action-text">管理后台</text>
+      </navigator>
+    </view>
+  </view>
+
+  <!-- 热门社团 -->
+  <view class="popular-clubs" wx:if="{{userInfo && clubs.length > 0}}">
+    <view class="section-title">热门社团</view>
+    <scroll-view class="clubs-scroll" scroll-x="true">
+      <view class="club-card" wx:for="{{clubs}}" wx:key="_id" bindtap="goToClub" data-club-id="{{item._id}}">
+        <image class="club-logo" src="{{item.logo || defaultLogo}}" mode="aspectFill"></image>
+        <view class="club-info">
+          <text class="club-name">{{item.name}}</text>
+          <text class="club-desc">{{item.description}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 最新消息 -->
+  <view class="recent-messages" wx:if="{{userInfo && messages.length > 0}}">
+    <view class="section-title">最新消息</view>
+    <view class="message-list">
+      <view class="message-item {{!item.isRead ? 'unread' : ''}}" wx:for="{{messages}}" wx:key="_id">
+        <view class="message-content">
+          <text class="message-title">{{item.title}}</text>
+          <text class="message-text">{{item.content}}</text>
+          <text class="message-time">{{item.createTime}}</text>
+        </view>
+        <view class="message-status" wx:if="{{!item.isRead}}"></view>
+      </view>
+    </view>
+  </view>
+</view> 

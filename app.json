@@ -1,0 +1,58 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/setup/setup",
+    "pages/clubs/clubs",
+    "pages/club-detail/club-detail",
+    "pages/register/register",
+    "pages/profile/profile",
+    "pages/profile-edit/profile-edit",
+    "pages/admin/admin",
+    "pages/admin/user-manage/user-manage",
+    "pages/admin/club-manage/club-manage",
+    "pages/admin/club-create/club-create",
+    "pages/admin/club-edit/club-edit",
+    "pages/admin/review/review",
+    "pages/admin/app-detail/app-detail",
+    "pages/admin/stats/stats",
+    "pages/test/stress-test"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#4A90E2",
+    "navigationBarTitleText": "百团大战",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f8f8f8"
+  },
+  "tabBar": {
+    "color": "#7A7E83",
+    "selectedColor": "#4A90E2",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/clubs/clubs",
+        "text": "社团"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "cloud": true,
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于小程序位置接口的效果展示"
+    }
+  },
+  "requiredBackgroundModes": ["audio"],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+} 
