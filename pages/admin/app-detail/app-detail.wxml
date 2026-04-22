@@ -5,27 +5,109 @@
       <image class="avatar" src="{{app.userInfo.avatarUrl}}" mode="aspectFill"></image>
       <view class="u-text">
         <text class="name">{{app.userInfo.nickName}}</text>
-        <text class="desc">申请{{app.type === 'member' ? '社员' : '干事'}} · {{app.departmentName}}</text>
+        <text class="desc">申请{{app.type === 'member' ? '社员' : '干事'}} · {{app.primaryDepartmentName || app.departmentName || '未知部门'}}</text>
       </view>
     </view>
   </view>
 
+  <!-- 基本信息 -->
   <view class="section">
-    <text class="title">申请内容</text>
+    <text class="title">基本信息</text>
+    <view class="item" wx:if="{{app.realName}}">
+      <text class="label">真实姓名</text>
+      <text class="value">{{app.realName}}</text>
+    </view>
+    <view class="item" wx:if="{{app.gender}}">
+      <text class="label">性别</text>
+      <text class="value">{{app.gender}}</text>
+    </view>
+    <view class="item" wx:if="{{app.studentId}}">
+      <text class="label">学号</text>
+      <text class="value">{{app.studentId}}</text>
+    </view>
+    <view class="item" wx:if="{{app.politicalStatus}}">
+      <text class="label">政治面貌</text>
+      <text class="value">{{app.politicalStatus}}</text>
+    </view>
+    <view class="item" wx:if="{{app.phone}}">
+      <text class="label">联系电话</text>
+      <text class="value selectable">{{app.phone}}</text>
+    </view>
+    <view class="item" wx:if="{{app.college}}">
+      <text class="label">学院</text>
+      <text class="value">{{app.college}}</text>
+    </view>
+    <view class="item" wx:if="{{app.major}}">
+      <text class="label">专业</text>
+      <text class="value">{{app.major}}</text>
+    </view>
+    <view class="item" wx:if="{{app.grade}}">
+      <text class="label">年级</text>
+      <text class="value">{{app.grade}}</text>
+    </view>
+  </view>
+
+  <!-- 申请志愿 -->
+  <view class="section">
+    <text class="title">申请志愿</text>
+    <view class="item">
+      <text class="label">申请类型</text>
+      <text class="value">{{app.type === 'member' ? '社员申请' : '干事申请'}}</text>
+    </view>
+    <view class="item" wx:if="{{app.primaryDepartmentName}}">
+      <text class="label">第一志愿</text>
+      <text class="value">{{app.primaryDepartmentName}}</text>
+    </view>
+    <view class="item" wx:if="{{app.secondaryDepartmentName}}">
+      <text class="label">第二志愿</text>
+      <text class="value">{{app.secondaryDepartmentName}}</text>
+    </view>
+    <view class="item" wx:if="{{app.type === 'officer' && app.obeyAdjustment !== undefined}}">
+      <text class="label">是否服从调剂</text>
+      <text class="value">{{app.obeyAdjustment ? '服从调剂' : '不服从调剂'}}</text>
+    </view>
+  </view>
+
+  <!-- 个人材料 -->
+  <view class="section">
+    <text class="title">个人材料</text>
     <view class="item" wx:if="{{app.personalPhoto}}">
       <text class="label">个人照片</text>
-      <image class="photo" src="{{app.personalPhoto}}" mode="aspectFill"></image>
+      <image class="photo" src="{{app.personalPhoto}}" mode="aspectFill" bindtap="previewPhoto" data-url="{{app.personalPhoto}}"></image>
     </view>
-    <view class="item" wx:if="{{app.realName}}"><text class="label">姓名</text><text class="value">{{app.realName}}</text></view>
-    <view class="item" wx:if="{{app.studentId}}"><text class="label">学号</text><text class="value">{{app.studentId}}</text></view>
-    <view class="item" wx:if="{{app.phone}}"><text class="label">手机号</text><text class="value">{{app.phone}}</text></view>
-    <view class="item" wx:if="{{app.major}}"><text class="label">专业</text><text class="value">{{app.major}}</text></view>
-    <view class="item" wx:if="{{app.grade}}"><text class="label">年级</text><text class="value">{{app.grade}}</text></view>
-    <view class="item" wx:if="{{app.lifeExperience}}"><text class="label">生活经历</text><text class="value">{{app.lifeExperience}}</text></view>
-    <view class="item" wx:if="{{app.expectedGains}}"><text class="label">期望收获</text><text class="value">{{app.expectedGains}}</text></view>
-    <view class="item" wx:if="{{app.selfIntroduction}}"><text class="label">自我介绍</text><text class="value">{{app.selfIntroduction}}</text></view>
-    <view class="item" wx:if="{{app.specialSkills}}"><text class="label">特长技能</text><text class="value">{{app.specialSkills}}</text></view>
-    <view class="item" wx:if="{{app.additionalInfo}}"><text class="label">其他信息</text><text class="value">{{app.additionalInfo}}</text></view>
+    <view class="item text-item" wx:if="{{app.lifeExperience}}">
+      <text class="label">个人简历</text>
+      <text class="value multi-line">{{app.lifeExperience}}</text>
+    </view>
+    <view class="item text-item" wx:if="{{app.selfIntroduction}}">
+      <text class="label">自我介绍及对社团的认识</text>
+      <text class="value multi-line">{{app.selfIntroduction}}</text>
+    </view>
+    <view class="item text-item" wx:if="{{app.expectedGain || app.expectedGains}}">
+      <text class="label">想要的收获</text>
+      <text class="value multi-line">{{app.expectedGain || app.expectedGains}}</text>
+    </view>
+    <view class="item text-item" wx:if="{{app.specialSkills}}">
+      <text class="label">特长技能</text>
+      <text class="value multi-line">{{app.specialSkills}}</text>
+    </view>
+    <view class="item text-item" wx:if="{{app.additionalInfo}}">
+      <text class="label">其他信息</text>
+      <text class="value multi-line">{{app.additionalInfo}}</text>
+    </view>
+  </view>
+
+  <!-- 申请时间 -->
+  <view class="section">
+    <text class="title">申请时间</text>
+    <view class="item">
+      <text class="label">提交时间</text>
+      <text class="value">{{app.createTimeText}}</text>
+    </view>
+    <view class="item" wx:if="{{app.updateTime}}">
+      <text class="label">更新时间</text>
+      <text class="value">{{app.updateTimeText}}</text>
+    </view>
   </view>
 
   <view class="section">
@@ -52,13 +134,30 @@
     <view class="form-content">
       <view class="form-group">
         <text class="form-label">审核结果</text>
-        <view class="result-display approved">申请通过</view>
+        <view class="result-display approved">申请已通过</view>
       </view>
+
+      <!-- 只有干事申请才显示分配部门 -->
+      <view class="form-group" wx:if="{{app.type === 'officer'}}">
+        <text class="form-label">分配部门 *</text>
+        <picker range="{{departmentOptions}}" range-key="name" value="{{selectedDepartmentIndex}}" bindchange="onDepartmentChange">
+          <view class="form-input picker-input">
+            <text class="picker-text">{{departmentOptions[selectedDepartmentIndex].name || '请选择部门'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+        <view class="form-hint">
+          学生志愿：第一志愿-{{app.primaryDepartmentName}}
+          <text wx:if="{{app.secondaryDepartmentName}}">，第二志愿-{{app.secondaryDepartmentName}}</text>
+        </view>
+      </view>
+
       <view class="form-group">
-        <text class="form-label">通知消息 *</text>
-        <textarea class="form-textarea" placeholder="请输入通过消息，将发送给申请人..." value="{{approveMessage}}" bindinput="onApproveMessageInput" maxlength="300"></textarea>
+        <text class="form-label">通过原因 *</text>
+        <textarea class="form-textarea" placeholder="请说明通过原因，将发送给申请人..." value="{{approveMessage}}" bindinput="onApproveMessageInput" maxlength="300"></textarea>
         <view class="char-count">{{approveMessage.length || 0}}/300</view>
       </view>
+
       <view class="form-group">
         <text class="form-label">审核备注</text>
         <textarea class="form-textarea" placeholder="请输入审核备注（内部记录，申请人不可见）" value="{{approveNote}}" bindinput="onApproveNoteInput" maxlength="200"></textarea>

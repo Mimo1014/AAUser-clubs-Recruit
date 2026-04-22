@@ -8,7 +8,9 @@ Page({
     userRole: '',
     roleText: '',
     stats: {},
-    defaultAvatar: ''
+    defaultAvatar: '',
+    lastUpdateTime: '',
+    refreshing: false
   },
 
   onLoad() {
@@ -20,6 +22,35 @@ Page({
   onShow() {
     // 页面显示时刷新统计数据
     this.loadStats()
+    // 设置定时器定期刷新统计数据
+    this.startAutoRefresh()
+  },
+
+  onHide() {
+    // 页面隐藏时清除定时器
+    this.stopAutoRefresh()
+  },
+
+  onUnload() {
+    // 页面卸载时清除定时器
+    this.stopAutoRefresh()
+  },
+
+  // 开始自动刷新
+  startAutoRefresh() {
+    this.stopAutoRefresh() // 先清除之前的定时器
+    // 每30秒刷新一次统计数据
+    this.refreshTimer = setInterval(() => {
+      this.loadStats()
+    }, 30000)
+  },
+
+  // 停止自动刷新
+  stopAutoRefresh() {
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer)
+      this.refreshTimer = null
+    }
   },
 
   // 初始化用户信息
@@ -66,52 +97,81 @@ Page({
   },
 
   // 加载统计数据
-  async loadStats() {
+  async loadStats(showLoading = false) {
+    if (showLoading) {
+      this.setData({ refreshing: true })
+    }
+    
     try {
-      const db = wx.cloud.database()
+      let userClubId = null
       
-      // 获取申请统计
-      let applicationQuery = db.collection('applications')
-      
-      // 如果是社团管理员，只统计自己社团的数据
+      // 如果是社团管理员，先获取用户的clubId
       if (this.data.userRole === 'admin') {
-        const userClubId = app.globalData.clubId
-        if (userClubId) {
-          applicationQuery = applicationQuery.where({
-            clubId: userClubId
+        const db = wx.cloud.database()
+        const userRes = await db.collection('users').doc(app.globalData.openid).get()
+        if (userRes.data && userRes.data.clubId) {
+          userClubId = userRes.data.clubId
+        } else {
+          console.error('管理员未分配社团ID')
+          // 如果没有分配社团，返回空统计
+          this.setData({ 
+            stats: {
+              totalApplications: 0,
+              pendingApplications: 0,
+              totalClubs: 0
+            },
+            lastUpdateTime: new Date().toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit' }),
+            refreshing: false
           })
+          return
         }
       }
 
-      const [applicationsRes, clubsRes] = await Promise.all([
-        applicationQuery.get(),
-        this.data.userRole === 'superAdmin' ? 
-          db.collection('clubs')
-            .field({ name: true, _id: true, status: true })
+      // 使用云函数获取统计数据，与review页面保持一致
+      const result = await wx.cloud.callFunction({
+        name: 'application',
+        data: {
+          action: 'getReviewStats',
+          clubId: this.data.userRole === 'superAdmin' ? '' : userClubId
+        }
+      })
+
+      if (result.result.success) {
+        const reviewStats = result.result.data
+        
+        // 获取社团数量
+        let totalClubs = 0
+        if (this.data.userRole === 'superAdmin') {
+          const db = wx.cloud.database()
+          const clubsRes = await db.collection('clubs')
+            .field({ _id: true, status: true })
             .where({ status: 'active' })
-            .get() : 
-          db.collection('clubs')
-            .field({ name: true, _id: true, status: true })
-            .where({ 
-              adminOpenid: app.globalData.openid,
-              status: 'active' 
-            })
-            .get()
-      ])
+            .count()
+          totalClubs = clubsRes.total
+        } else {
+          totalClubs = userClubId ? 1 : 0
+        }
 
-      const applications = applicationsRes.data
-      const clubs = clubsRes.data
+        // 更新最后刷新时间
+        const now = new Date()
+        const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
 
-      const stats = {
-        totalApplications: applications.length,
-        pendingApplications: applications.filter(app => app.status === 'pending').length,
-        totalClubs: clubs.length
+        this.setData({ 
+          stats: {
+            totalApplications: reviewStats.total || 0,
+            pendingApplications: reviewStats.pending || 0,
+            totalClubs: totalClubs
+          },
+          lastUpdateTime: timeStr,
+          refreshing: false
+        })
+      } else {
+        throw new Error(result.result.error || '获取统计数据失败')
       }
-
-      this.setData({ stats })
 
     } catch (error) {
       console.error('加载统计数据失败:', error)
+      this.setData({ refreshing: false })
       wx.showToast({
         title: '数据加载失败',
         icon: 'none'
@@ -119,21 +179,12 @@ Page({
     }
   },
 
-  // 刷新数据
-  refreshData() {
-    wx.showLoading({ title: '刷新中...' })
-    this.loadStats().then(() => {
-      wx.hideLoading()
-      wx.showToast({
-        title: '刷新成功',
-        icon: 'success'
-      })
-    }).catch(() => {
-      wx.hideLoading()
-      wx.showToast({
-        title: '刷新失败',
-        icon: 'none'
-      })
+  // 手动刷新数据
+  async refreshData() {
+    await this.loadStats(true)
+    wx.showToast({
+      title: '刷新成功',
+      icon: 'success'
     })
   },
 

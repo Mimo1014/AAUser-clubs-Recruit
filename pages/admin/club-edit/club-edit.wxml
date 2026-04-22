@@ -4,7 +4,7 @@
     <view class="section-title">基本信息</view>
     <view class="form-item">
       <text class="label">社团名称</text>
-      <input class="input" placeholder="请输入社团名称" value="{{formData.name}}" data-field="name" bindinput="onInputChange" />
+      <input class="input" placeholder="请输入社团名称" value="{{formData.name}}" data-field="name" bindinput="onInputChange" maxlength="30" />
     </view>
     <view class="form-item">
       <text class="label">分类</text>

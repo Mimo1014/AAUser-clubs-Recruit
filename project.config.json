@@ -48,7 +48,7 @@
     "disableSWC": true
   },
   "compileType": "miniprogram",
-  "libVersion": "3.9.0",
+  "libVersion": "3.10.1",
   "appid": "wx63ef063782123ac3",
   "projectname": "shetuanbaoming",
   "cloudfunctionRoot": "cloudfunctions/",

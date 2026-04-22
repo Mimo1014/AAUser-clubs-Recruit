@@ -1,7 +1,7 @@
 // utils/imageManager.js
 // 统一的云存储图片管理工具
 
-const ENV_ID = 'mimo1314-0gp1aimk043b838e.6d69-mimo1314-0gp1aimk043b838e-1364767336'
+const ENV_ID = 'cloud1-9gs2u7mv269706b5.636c-cloud1-9gs2u7mv269706b5-1364767336'
 
 // 图片路径配置
 const IMAGE_PATHS = {

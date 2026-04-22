@@ -1,6 +1,8 @@
 // pages/club-detail/club-detail.js
 const app = getApp()
 const { getImagePath, getTempFileURL } = require('../../utils/imageManager')
+const { showLoginGuide } = require('../../utils/auth')
+const { CacheUtils } = require('../../utils/cache-manager')
 
 Page({
   data: {
@@ -41,53 +43,60 @@ Page({
   },
 
   // 加载社团详情
-  loadClubDetail(clubId) {
+  async loadClubDetail(clubId) {
     wx.showLoading({
       title: '加载中...'
     })
 
-    const db = wx.cloud.database()
-    db.collection('clubs').doc(clubId).get()
-      .then(res => {
-        wx.hideLoading()
-        if (res.data) {
-          this.setData({
-            clubInfo: res.data
-          })
-          wx.setNavigationBarTitle({
-            title: res.data.name
-          })
-        } else {
-          wx.showToast({
-            title: '社团不存在',
-            icon: 'none'
-          })
-          wx.navigateBack()
-        }
-      })
-      .catch(err => {
-        wx.hideLoading()
-        console.error('加载社团详情失败:', err)
+    try {
+      // ✅ 优化：使用缓存获取社团详情，减少数据库调用
+      const club = await CacheUtils.getCachedClubDetail(clubId)
+      
+      wx.hideLoading()
+      
+      if (club) {
+        this.setData({
+          clubInfo: club
+        })
+        wx.setNavigationBarTitle({
+          title: club.name
+        })
+      } else {
         wx.showToast({
-          title: '加载失败',
+          title: '社团不存在',
           icon: 'none'
         })
+        wx.navigateBack()
+      }
+    } catch (err) {
+      wx.hideLoading()
+      console.error('加载社团详情失败:', err)
+      wx.showToast({
+        title: '加载失败',
+        icon: 'none'
       })
+    }
   },
 
   // 显示部门选择弹窗
   showDepartmentPicker() {
-    if (!app.globalData.userInfo) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      })
-      wx.switchTab({
-        url: '/pages/index/index'
+    // 检查登录状态
+    if (!app.globalData.openid) {
+      // 未登录，显示登录引导弹窗
+      showLoginGuide({
+        title: '需要登录',
+        content: '报名社团需要先登录，是否立即登录？',
+        success: () => {
+          console.log('用户选择去登录')
+        },
+        cancel: () => {
+          console.log('用户取消登录')
+        }
       })
       return
     }
 
+    // 检查社团状态
     if (this.data.clubInfo.status !== 'active') {
       wx.showToast({
         title: '该社团暂未招新',
@@ -96,6 +105,7 @@ Page({
       return
     }
 
+    // 显示部门选择弹窗
     this.setData({
       showModal: true
     })

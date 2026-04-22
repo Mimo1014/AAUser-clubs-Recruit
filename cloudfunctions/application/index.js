@@ -28,12 +28,20 @@ exports.main = async (event, context) => {
         return await getReviewStats(event, openid)
       case 'getDetailedStats':
         return await getDetailedStats(event, openid)
+      case 'deleteApplication':
+        return await deleteApplication(event, openid)
       case 'getClubStats':
         return await getClubStats(event, openid)
       case 'getTrendStats':
         return await getTrendStats(event, openid)
       case 'exportData':
         return await exportData(event, openid)
+      case 'changeDepartment':
+        return await changeDepartment(event, openid)
+      case 'batchCountByClubs':
+        return await batchCountByClubs(event, openid)
+      case 'getApplicationsCount':
+        return await getApplicationsCount(event, openid)
       default:
         throw new Error('未知操作')
     }
@@ -53,7 +61,7 @@ async function createApplication(event, openid) {
     throw new Error('学号必须为8位数字')
   }
 
-  // 限制检查：一个人最多只能报名两个社团（不论状态和类型）
+  // 限制检查：一个人最多只能报名四个社团（不论状态和类型）
   const allApplications = await db.collection('applications')
     .where({ _openid: openid })
     .field({ clubId: true })
@@ -62,9 +70,9 @@ async function createApplication(event, openid) {
   // 获取已申请的不同社团数量
   const appliedClubIds = [...new Set(allApplications.data.map(app => app.clubId))]
   
-  // 如果当前申请的社团不在已申请列表中，且已申请社团数量达到2个，则拒绝
-  if (!appliedClubIds.includes(clubId) && appliedClubIds.length >= 2) {
-    throw new Error('每人最多只能报名两个社团')
+  // 如果当前申请的社团不在已申请列表中，且已申请社团数量达到4个，则拒绝
+  if (!appliedClubIds.includes(clubId) && appliedClubIds.length >= 4) {
+    throw new Error('每人最多只能报名四个社团')
   }
 
   // officer：同社团 + openid 仅允许一条进行中的申请
@@ -116,12 +124,17 @@ async function createApplication(event, openid) {
 
 // 审核申请：按 currentStage 更新 first/secondDecision，并决定是否流转到第二志愿
 async function reviewApplication(event, openid) {
-  const { applicationId, status, reviewNote, customMessage } = event
+  const { applicationId, status, reviewNote, customMessage, assignedDepartmentId } = event
   const user = await db.collection('users').doc(openid).get()
   if (!user.data || (user.data.role !== 'admin' && user.data.role !== 'superAdmin')) throw new Error('无权限进行审核操作')
 
   const application = await db.collection('applications').doc(applicationId).get()
   if (!application.data) throw new Error('申请不存在')
+  
+  // 通过时必须指定分配部门
+  if (status === 'approved' && !assignedDepartmentId) {
+    throw new Error('通过申请时必须指定分配部门')
+  }
 
   // 部门管理员权限（B 方案）：若是 admin，需要 managedDepartments 或 departmentId 匹配
   if (user.data.role === 'admin') {
@@ -143,12 +156,18 @@ async function reviewApplication(event, openid) {
   if (application.data.type === 'member') {
     // member：直接对总状态生效
     updates.status = status
+    // member 通过时，保存分配的部门
+    if (status === 'approved' && assignedDepartmentId) {
+      updates.assignedDepartmentId = assignedDepartmentId
+    }
   } else {
     // officer：按轮次处理
     if (stage === 'first') {
       if (status === 'approved') {
         updates.firstDecision = 'approved'
         updates.status = 'approved'
+        // 保存分配的部门
+        updates.assignedDepartmentId = assignedDepartmentId
       } else if (status === 'rejected') {
         updates.firstDecision = 'rejected'
         if (application.data.secondaryDepartmentId) {
@@ -165,6 +184,8 @@ async function reviewApplication(event, openid) {
       if (status === 'approved') {
         updates.secondDecision = 'approved'
         updates.status = 'approved'
+        // 保存分配的部门
+        updates.assignedDepartmentId = assignedDepartmentId
       } else if (status === 'rejected') {
         updates.secondDecision = 'rejected'
         updates.status = 'rejected'
@@ -205,6 +226,9 @@ async function getMyApplications(openid) {
     .field({ // 只获取需要的字段
       clubId: true,
       departmentId: true,
+      primaryDepartmentId: true,
+      secondaryDepartmentId: true,
+      assignedDepartmentId: true,  // 分配的部门ID - 重要！
       type: true,
       status: true,
       personalPhoto: true,
@@ -320,7 +344,7 @@ async function sendInterviewNotice(event, openid) {
 
 // 获取待审核申请列表（B 方案：部门管理员只看自己部门当前轮次可审核的数据；member 全部可见）
 async function getApplicationsForReview(event, openid) {
-  const { status, type, clubId, offset = 0, limit = 20 } = event
+  const { status, type, clubId, departmentId, searchKeyword, offset = 0, limit = 20 } = event
   const user = await db.collection('users').doc(openid).get()
   if (!user.data || (user.data.role !== 'admin' && user.data.role !== 'superAdmin')) throw new Error('无权限查看申请列表')
 
@@ -335,19 +359,29 @@ async function getApplicationsForReview(event, openid) {
     conditions.push({ clubId })
   }
 
+  // 搜索关键词筛选（姓名、学号、手机号）
+  if (searchKeyword && searchKeyword.trim()) {
+    const keyword = searchKeyword.trim()
+    conditions.push(db.command.or([
+      { realName: new db.RegExp({ regexp: keyword, options: 'i' }) },
+      { studentId: keyword },
+      { phone: keyword }
+    ]))
+  }
+
+  // 申请类型筛选
   if (type) conditions.push({ type })
 
-  // 部门管理员限制（officer）
-  if (user.data.role === 'admin') {
-    const managed = user.data.managedDepartments || (user.data.departmentId ? [user.data.departmentId] : [])
-    if (managed.length) {
-      conditions.push(db.command.or([
-        // 第一志愿轮次
-        { type: 'officer', currentStage: 'first', primaryDepartmentId: db.command.in(managed) },
-        // 第二志愿轮次（前提是第一拒绝）
-        { type: 'officer', currentStage: 'second', secondDecision: 'pending', secondaryDepartmentId: db.command.in(managed) }
-      ]))
-    }
+  // 部门筛选（仅社团管理员，且仅对干事申请有效）
+  if (user.data.role === 'admin' && departmentId) {
+    // 部门筛选：优先匹配已分配部门，其次匹配第一志愿和第二志愿
+    // 社员申请不受部门筛选限制（因为社员可能没有部门字段或部门为空）
+    conditions.push(db.command.or([
+      { type: 'member' },  // 社员申请始终显示
+      { assignedDepartmentId: departmentId },  // 已分配到该部门
+      { primaryDepartmentId: departmentId },   // 第一志愿为该部门
+      { secondaryDepartmentId: departmentId }  // 第二志愿为该部门
+    ]))
   }
 
   // 状态筛选（针对总状态）
@@ -355,19 +389,55 @@ async function getApplicationsForReview(event, openid) {
 
   if (conditions.length) query = query.where(db.command.and(conditions))
 
+
+
   const applications = await query
     .field({
       _openid: true, clubId: true, type: true,
-      primaryDepartmentId: true, secondaryDepartmentId: true,
+      primaryDepartmentId: true, secondaryDepartmentId: true, assignedDepartmentId: true,
       firstDecision: true, secondDecision: true, currentStage: true,
       personalPhoto: true, lifeExperience: true, expectedGains: true,
       createTime: true, status: true,
-      realName: true, studentId: true, phone: true, major: true, grade: true
+      realName: true, studentId: true, phone: true, major: true, grade: true,
+      obeyAdjustment: true  // 是否服从调剂
     })
     .orderBy('createTime', 'desc')
     .skip(offset).limit(limit).get()
 
-  return { success: true, data: applications.data }
+  // 获取相关社团信息（包括部门列表）
+  const clubIds = [...new Set(applications.data.map(app => app.clubId))]
+  if (clubIds.length === 0) {
+    return { success: true, data: [] }
+  }
+
+  const clubs = await db.collection('clubs').where({
+    _id: db.command.in(clubIds)
+  }).field({
+    name: true,
+    logo: true,
+    departments: true
+  }).get()
+
+  const clubMap = {}
+  clubs.data.forEach(club => {
+    clubMap[club._id] = club
+  })
+
+  // 去重：确保每个申请ID唯一
+  const uniqueApps = []
+  const seenIds = new Set()
+  
+  applications.data.forEach(app => {
+    if (!seenIds.has(app._id)) {
+      seenIds.add(app._id)
+      uniqueApps.push({
+        ...app,
+        clubInfo: clubMap[app.clubId] || null
+      })
+    }
+  })
+
+  return { success: true, data: uniqueApps }
 }
 
 // 获取审核统计数据
@@ -811,5 +881,253 @@ async function exportData(event, openid) {
   } catch (error) {
     console.error('导出数据失败:', error)
     throw new Error('导出数据失败')
+  }
+}
+
+// 删除申请
+async function deleteApplication(event, openid) {
+  const { applicationId } = event
+  
+  if (!applicationId) {
+    throw new Error('缺少申请ID参数')
+  }
+  
+  try {
+    // 获取申请信息
+    const appResult = await db.collection('applications').doc(applicationId).get()
+    if (!appResult.data) {
+      throw new Error('申请不存在')
+    }
+    
+    const application = appResult.data
+    
+    // 权限验证：获取用户信息
+    const userResult = await db.collection('users').doc(openid).get()
+    if (!userResult.data) {
+      throw new Error('用户不存在')
+    }
+    
+    const user = userResult.data
+    const userRole = user.role || 'student'
+    
+    // 权限检查：只有管理员可以删除申请
+    if (userRole === 'student') {
+      throw new Error('无权限删除申请')
+    }
+    
+    // 普通管理员只能删除自己社团的申请
+    if (userRole === 'admin' && user.clubId !== application.clubId) {
+      throw new Error('只能删除本社团的申请')
+    }
+    
+    // 超级管理员可以删除任何申请，普通管理员只能删除自己社团的申请
+    
+    // 执行删除操作
+    await db.collection('applications').doc(applicationId).remove()
+    
+    return { 
+      success: true, 
+      message: '申请删除成功',
+      deletedApplicationId: applicationId
+    }
+    
+  } catch (error) {
+    console.error('删除申请失败:', error)
+    throw new Error(error.message || '删除申请失败')
+  }
+}
+
+// 修改分配的部门
+async function changeDepartment(event, openid) {
+  const { applicationId, newDepartmentId, reason } = event
+  
+  if (!applicationId) {
+    throw new Error('缺少申请ID参数')
+  }
+  
+  if (!newDepartmentId) {
+    throw new Error('缺少新部门ID参数')
+  }
+  
+  try {
+    // 获取申请信息
+    const appResult = await db.collection('applications').doc(applicationId).get()
+    if (!appResult.data) {
+      throw new Error('申请不存在')
+    }
+    
+    const application = appResult.data
+    
+    // 只能修改已通过的申请
+    if (application.status !== 'approved') {
+      throw new Error('只能修改已通过的申请')
+    }
+    
+    // 权限验证
+    const userResult = await db.collection('users').doc(openid).get()
+    if (!userResult.data) {
+      throw new Error('用户不存在')
+    }
+    
+    const user = userResult.data
+    const userRole = user.role || 'student'
+    
+    // 只有管理员可以修改
+    if (userRole === 'student') {
+      throw new Error('无权限修改部门')
+    }
+    
+    // 普通管理员只能修改自己社团的申请
+    if (userRole === 'admin' && user.clubId !== application.clubId) {
+      throw new Error('只能修改本社团的申请')
+    }
+    
+    // 更新分配的部门
+    const updateData = {
+      assignedDepartmentId: newDepartmentId,
+      updateTime: new Date()
+    }
+    
+    // 如果有修改原因，记录下来
+    if (reason) {
+      updateData.departmentChangeReason = reason
+      updateData.departmentChangeTime = new Date()
+      updateData.departmentChangedBy = openid
+    }
+    
+    await db.collection('applications').doc(applicationId).update({
+      data: updateData
+    })
+    
+    // 发送通知给学生
+    await db.collection('messages').add({
+      data: {
+        fromOpenid: openid,
+        toOpenid: application._openid,
+        clubId: application.clubId,
+        applicationId,
+        type: 'department_change',
+        title: '部门调整通知',
+        content: `您在社团的部门分配已调整。${reason ? '调整原因：' + reason : ''}`,
+        isRead: false,
+        createTime: new Date()
+      }
+    })
+    
+    return { 
+      success: true, 
+      message: '部门修改成功'
+    }
+    
+  } catch (error) {
+    console.error('修改部门失败:', error)
+    throw new Error(error.message || '修改部门失败')
+  }
+}
+
+/**
+ * ✅ 批量统计多个社团的成员数
+ * 优化：使用聚合管道一次性统计所有社团，减少数据库调用
+ * @param {Object} event - { clubIds: string[] }
+ * @returns {Object} { success: true, data: { clubId: count, ... } }
+ */
+async function batchCountByClubs(event, openid) {
+  try {
+    const { clubIds } = event
+    
+    if (!clubIds || !Array.isArray(clubIds) || clubIds.length === 0) {
+      return { success: true, data: {} }
+    }
+    
+    const _ = db.command
+    
+    // 使用聚合管道批量统计
+    const result = await db.collection('applications')
+      .aggregate()
+      .match({
+        clubId: _.in(clubIds),
+        status: _.in(['approved', 'interview'])
+      })
+      .group({
+        _id: '$clubId',
+        count: _.sum(1)
+      })
+      .end()
+    
+    // 转换为 { clubId: count } 格式
+    const countMap = {}
+    clubIds.forEach(id => {
+      countMap[id] = 0 // 默认为0
+    })
+    
+    result.list.forEach(item => {
+      countMap[item._id] = item.count
+    })
+    
+    return {
+      success: true,
+      data: countMap
+    }
+    
+  } catch (error) {
+    console.error('批量统计失败:', error)
+    return { 
+      success: false, 
+      error: error.message,
+      data: {}
+    }
+  }
+}
+
+/**
+ * ✅ 获取申请总数（用于分页）
+ * @param {Object} event - { status, type, clubId, departmentId, searchKeyword }
+ * @returns {Object} { success: true, count: number }
+ */
+async function getApplicationsCount(event, openid) {
+  try {
+    const { status, type, clubId, departmentId, searchKeyword } = event
+    
+    // 构建查询条件
+    const where = {}
+    const _ = db.command
+    
+    if (status) where.status = status
+    if (type) where.type = type
+    if (clubId) where.clubId = clubId
+    if (departmentId) {
+      where[_.or([
+        { primaryDepartmentId: departmentId },
+        { secondaryDepartmentId: departmentId },
+        { assignedDepartmentId: departmentId }
+      ])] = true
+    }
+    
+    // 搜索关键词
+    if (searchKeyword && searchKeyword.trim()) {
+      const keyword = searchKeyword.trim()
+      where[_.or([
+        { realName: db.RegExp({ regexp: keyword, options: 'i' }) },
+        { phone: db.RegExp({ regexp: keyword, options: 'i' }) },
+        { studentId: db.RegExp({ regexp: keyword, options: 'i' }) }
+      ])] = true
+    }
+    
+    const countResult = await db.collection('applications')
+      .where(where)
+      .count()
+    
+    return {
+      success: true,
+      count: countResult.total
+    }
+    
+  } catch (error) {
+    console.error('获取申请总数失败:', error)
+    return {
+      success: false,
+      error: error.message,
+      count: 0
+    }
   }
 } 

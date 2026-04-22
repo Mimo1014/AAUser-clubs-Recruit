@@ -2,7 +2,7 @@
 .container {
   background-color: #f8f9fa;
   min-height: 100vh;
-  padding-bottom: 120rpx;
+  padding-bottom: 180rpx; /* 增加底部内边距以避免被固定按钮遮挡 */
 }
 
 /* 表单区块 */
@@ -199,14 +199,11 @@
 
 /* 提交区域 */
 .submit-section {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
   background: #fff;
+  margin: 20rpx 0 0 0;
   padding: 30rpx;
-  border-top: 1rpx solid #e8e8e8;
-  box-shadow: 0 -4rpx 20rpx rgba(0,0,0,0.1);
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.1);
 }
 
 .submit-btn {

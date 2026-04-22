@@ -8,14 +8,19 @@
     "pages/register/register",
     "pages/profile/profile",
     "pages/profile-edit/profile-edit",
+    "pages/privacy-policy/privacy-policy",
+    "pages/user-agreement/user-agreement",
     "pages/admin/admin",
     "pages/admin/user-manage/user-manage",
     "pages/admin/club-manage/club-manage",
     "pages/admin/club-create/club-create",
     "pages/admin/club-edit/club-edit",
+    "pages/admin/club-image-manage/club-image-manage",
     "pages/admin/review/review",
+    "pages/admin/student-info/student-info",
     "pages/admin/app-detail/app-detail",
     "pages/admin/stats/stats",
+    "pages/ai-assistant/ai-assistant",
     "pages/test/stress-test"
   ],
   "window": {
@@ -26,6 +31,7 @@
     "backgroundColor": "#f8f8f8"
   },
   "tabBar": {
+    "custom": true,
     "color": "#7A7E83",
     "selectedColor": "#4A90E2",
     "borderStyle": "black",

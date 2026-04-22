@@ -2,6 +2,7 @@
 const app = getApp()
 const { getImagePath, getTempFileURL, uploadFile, previewImage } = require('../../../utils/imageManager')
 const { CLUB_CATEGORIES } = require('../../../utils/constants')
+const { globalCache } = require('../../../utils/cache-manager')
 
 Page({
   data: {
@@ -78,11 +79,15 @@ Page({
       if (!club) throw new Error('社团不存在')
 
       // 权限：若为普通管理员，仅允许编辑自己管理的社团
-      if ((app.globalData.userRole || 'student') === 'admin' && club.adminOpenid !== app.globalData.openid) {
-        wx.hideLoading()
-        wx.showToast({ title: '无权限编辑此社团', icon: 'none' })
-        setTimeout(() => wx.navigateBack(), 1200)
-        return
+      if ((app.globalData.userRole || 'student') === 'admin') {
+        // 获取当前用户信息，检查clubId
+        const userRes = await db.collection('users').doc(app.globalData.openid).get()
+        if (!userRes.data || userRes.data.clubId !== this.data.clubId) {
+          wx.hideLoading()
+          wx.showToast({ title: '无权限编辑此社团', icon: 'none' })
+          setTimeout(() => wx.navigateBack(), 1200)
+          return
+        }
       }
 
       // 预览链接
@@ -103,7 +108,8 @@ Page({
           logo: club.logo || '',
           bannerImage: club.bannerImage || '',
           contactInfo: club.contactInfo || { qq: '', wechat: '', email: '' },
-          departments: Array.isArray(club.departments) ? club.departments : []
+          departments: Array.isArray(club.departments) ? 
+            club.departments.map(dept => this.ensureDepartmentId({...dept})) : []
         },
         categoryIndex: categoryIndex >= 0 ? categoryIndex : -1,
         logoPreview: logoUrl,
@@ -145,9 +151,27 @@ Page({
     this.setData({ 'formData.departments': departments })
   },
 
+  // 生成部门唯一ID
+  generateDepartmentId() {
+    return 'dept_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
+  },
+
+  // 确保部门有ID
+  ensureDepartmentId(department) {
+    if (!department.id) {
+      department.id = this.generateDepartmentId()
+    }
+    return department
+  },
+
   addDepartment() {
     const departments = [...this.data.formData.departments]
-    departments.push({ name: '', description: '', requirements: '' })
+    departments.push({ 
+      id: this.generateDepartmentId(), // 添加唯一ID
+      name: '', 
+      description: '', 
+      requirements: '' 
+    })
     this.setData({ 'formData.departments': departments })
   },
 
@@ -215,6 +239,20 @@ Page({
       const db = wx.cloud.database()
       const data = { ...this.data.formData, updateTime: new Date() }
       await db.collection('clubs').doc(this.data.clubId).update({ data })
+      
+      // 清除社团相关缓存
+      globalCache.delete('clubs_manage_all')
+      globalCache.delete('clubs_active')
+      globalCache.delete(`club_detail_${this.data.clubId}`)
+      // 清除所有社团管理员的缓存
+      const keys = Array.from(globalCache.cache.keys())
+      keys.forEach(key => {
+        if (key.startsWith('clubs_manage_admin_')) {
+          globalCache.delete(key)
+        }
+      })
+      console.log('编辑社团成功，已清除缓存')
+      
       wx.showToast({ title: '已保存', icon: 'success' })
       setTimeout(() => wx.navigateBack(), 1200)
     } catch (e) {

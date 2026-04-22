@@ -1,6 +1,7 @@
 Page({
   data: {
     loggingIn: false,
+    agreedToPolicy: false, // 是否同意隐私政策
   },
 
   onLoad() {
@@ -11,7 +12,39 @@ Page({
     }
   },
 
+  // 切换隐私政策同意状态
+  toggleAgreement() {
+    this.setData({
+      agreedToPolicy: !this.data.agreedToPolicy
+    })
+  },
+
+  // 显示用户服务协议
+  showUserAgreement(e) {
+    // catchtap 已经阻止事件冒泡，无需手动调用 stopPropagation
+    wx.navigateTo({
+      url: '/pages/user-agreement/user-agreement'
+    })
+  },
+
+  // 显示隐私政策
+  showPrivacyPolicy(e) {
+    // catchtap 已经阻止事件冒泡，无需手动调用 stopPropagation
+    wx.navigateTo({
+      url: '/pages/privacy-policy/privacy-policy'
+    })
+  },
+
   getUserProfile() {
+    // 检查是否同意隐私政策
+    if (!this.data.agreedToPolicy) {
+      wx.showToast({ 
+        title: '请先同意隐私政策', 
+        icon: 'none' 
+      })
+      return
+    }
+
     wx.getUserProfile({
       desc: '用于登录',
       success: (res) => {
@@ -39,8 +72,12 @@ Page({
       app.globalData.userInfo = result.result.data.userInfo
 
       wx.showToast({ title: '登录成功', icon: 'success' })
-      // 若为新用户，或缺少头像/昵称，先完善资料
-      const needEdit = result.result.data.isNewUser || !app.globalData.userInfo?.nickName || !app.globalData.userInfo?.avatarUrl
+      // 若为新用户，或缺少头像/昵称，或昵称为默认值，先完善资料
+      const userNickName = app.globalData.userInfo?.nickName
+      const needEdit = result.result.data.isNewUser || 
+                      !userNickName || 
+                      userNickName === '微信用户' || 
+                      !app.globalData.userInfo?.avatarUrl
       if (needEdit) {
         wx.redirectTo({ url: '/pages/profile-edit/profile-edit?from=login' })
         return
@@ -70,5 +107,12 @@ Page({
       console.warn('跳转判断失败', e)
       wx.switchTab({ url: '/pages/index/index' })
     }
+  },
+
+  // 跳过登录，以游客身份浏览
+  skipLogin() {
+    wx.switchTab({ 
+      url: '/pages/clubs/clubs' 
+    })
   }
 }) 

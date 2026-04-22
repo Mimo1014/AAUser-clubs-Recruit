@@ -1,0 +1,119 @@
+<view class="privacy-page">
+  <view class="header">
+    <view class="title">隐私政策</view>
+    <view class="update-time">最后更新时间：2024年10月</view>
+  </view>
+
+  <scroll-view class="content" scroll-y="true">
+    <view class="section">
+      <view class="section-title">1. 信息收集</view>
+      <view class="section-content">
+        <text class="paragraph">我们在您使用"百团大战"社团报名平台时，会收集以下信息：</text>
+        <text class="list-item">• 基本信息：姓名、学号、专业、年级、联系方式</text>
+        <text class="list-item">• 微信信息：头像、昵称（用于身份识别）</text>
+        <text class="list-item">• 申请信息：社团申请相关的个人材料和照片</text>
+        <text class="list-item">• 设备信息：设备型号、操作系统版本（用于优化体验）</text>
+        <text class="list-item">• 使用数据：页面访问记录、操作日志（用于功能改进）</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">2. 信息使用</view>
+      <view class="section-content">
+        <text class="paragraph">我们收集的信息仅用于以下目的：</text>
+        <text class="list-item">• 处理您的社团报名申请</text>
+        <text class="list-item">• 为您提供个性化的服务体验</text>
+        <text class="list-item">• 与您进行必要的沟通和通知</text>
+        <text class="list-item">• 改进和优化平台功能</text>
+        <text class="list-item">• 维护平台安全和稳定运行</text>
+        <text class="paragraph">我们承诺不会将您的个人信息用于上述目的之外的任何用途。</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">3. 信息保护</view>
+      <view class="section-content">
+        <text class="paragraph">我们采取以下措施保护您的个人信息：</text>
+        <text class="list-item">• 数据加密：对敏感数据进行加密存储</text>
+        <text class="list-item">• 访问控制：严格限制数据访问权限</text>
+        <text class="list-item">• 安全监控：建立完善的安全监控体系</text>
+        <text class="list-item">• 定期备份：确保数据的完整性和可恢复性</text>
+        <text class="list-item">• 员工培训：定期对相关人员进行隐私保护培训</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">4. 信息共享</view>
+      <view class="section-content">
+        <text class="paragraph">我们不会向第三方出售、出租或以其他方式披露您的个人信息，除非：</text>
+        <text class="list-item">• 获得您的明确同意</text>
+        <text class="list-item">• 根据法律法规的要求</text>
+        <text class="list-item">• 为了保护平台和用户的合法权益</text>
+        <text class="list-item">• 与社团管理员共享必要的申请信息（仅限审核目的）</text>
+        <text class="paragraph">在上述情况下，我们将严格按照最小必要原则共享信息。</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">5. 信息存储</view>
+      <view class="section-content">
+        <text class="paragraph">关于您的个人信息存储：</text>
+        <text class="list-item">• 存储地点：中华人民共和国境内</text>
+        <text class="list-item">• 存储期限：账户注销后30天内删除</text>
+        <text class="list-item">• 数据迁移：支持数据导出功能</text>
+        <text class="list-item">• 安全标准：符合国家相关标准和规范</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">6. 您的权利</view>
+      <view class="section-content">
+        <text class="paragraph">您对自己的个人信息享有以下权利：</text>
+        <text class="list-item">• 知情权：了解个人信息的收集和使用情况</text>
+        <text class="list-item">• 访问权：查看已收集的个人信息</text>
+        <text class="list-item">• 更正权：更正不准确的个人信息</text>
+        <text class="list-item">• 删除权：要求删除个人信息</text>
+        <text class="list-item">• 撤回权：撤回已给出的同意</text>
+        <text class="paragraph">如需行使上述权利，请通过平台内的联系方式与我们联系。</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">7. 未成年人保护</view>
+      <view class="section-content">
+        <text class="paragraph">我们特别重视未成年人的隐私保护：</text>
+        <text class="list-item">• 未满18周岁的用户使用本平台需要监护人同意</text>
+        <text class="list-item">• 我们不会主动收集未成年人的个人信息</text>
+        <text class="list-item">• 如发现收集了未成年人信息，将立即删除</text>
+        <text class="list-item">• 建议未成年人在监护人指导下使用本平台</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">8. 政策更新</view>
+      <view class="section-content">
+        <text class="paragraph">我们可能会根据业务发展和法律要求更新本隐私政策：</text>
+        <text class="list-item">• 重大变更会通过平台通知您</text>
+        <text class="list-item">• 您可以随时查看最新版本的政策</text>
+        <text class="list-item">• 继续使用服务即表示同意更新后的政策</text>
+        <text class="list-item">• 如不同意更新，可以停止使用服务</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">9. 联系我们</view>
+      <view class="section-content">
+        <text class="paragraph">如您对本隐私政策有任何疑问或建议，请联系我们：</text>
+        <text class="list-item">• 平台内消息：通过平台内反馈功能</text>
+        <text class="list-item">• 邮箱：2862176361@qq.com</text>
+        <text class="list-item">• 地址：学校相关管理部门</text>
+        <text class="paragraph">我们将在收到您的反馈后尽快回复。</text>
+      </view>
+    </view>
+
+    <view class="footer">
+      <text class="footer-text">感谢您对我们隐私保护工作的理解与支持！</text>
+      <button class="contact-btn" bindtap="contactService">联系客服</button>
+    </view>
+  </scroll-view>
+</view>

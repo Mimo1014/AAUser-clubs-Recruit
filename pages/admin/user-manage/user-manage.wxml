@@ -80,6 +80,16 @@
       <view class="modal-body">
         <text class="target-user">为管理员"{{currentUser.nickName}}"分配社团：</text>
         
+        <!-- 社团搜索框 -->
+        <view class="club-search-box">
+          <input 
+            placeholder="搜索社团名称..." 
+            value="{{clubSearchKeyword}}" 
+            bindinput="onClubSearchInput" 
+            class="club-search-input"
+          />
+        </view>
+        
         <view class="club-list">
           <!-- 取消分配选项 -->
           <view class="club-item {{selectedClubId === '' ? 'selected' : ''}}"
@@ -97,7 +107,7 @@
           </view>
           
           <!-- 社团列表 -->
-          <view wx:for="{{clubs}}" wx:key="_id" 
+          <view wx:for="{{filteredClubs}}" wx:key="_id" 
                 class="club-item {{selectedClubId === item._id ? 'selected' : ''}}"
                 data-club-id="{{item._id}}"
                 data-club-name="{{item.name}}"
@@ -112,6 +122,12 @@
               </view>
             </view>
             <view wx:if="{{selectedClubId === item._id}}" class="selected-icon">✓</view>
+          </view>
+          
+          <!-- 搜索无结果提示 -->
+          <view wx:if="{{filteredClubs.length === 0 && clubSearchKeyword}}" class="no-result">
+            <text class="no-result-text">未找到匹配的社团</text>
+            <text class="no-result-hint">请尝试其他关键词</text>
           </view>
         </view>
       </view>

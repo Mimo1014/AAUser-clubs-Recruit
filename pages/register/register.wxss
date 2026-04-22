@@ -306,7 +306,84 @@ text.upload-icon {
 .field-input.error, .textarea-field.error { border-color:#ff6b6b; box-shadow:0 0 0 4rpx rgba(255,107,107,.08); }
 .empty-state { text-align:center; color:#999; padding:40rpx 0; }
 
+/* 服从调剂选择 */
+.required-label::after {
+  content: '*';
+  color: #ff4757;
+  margin-left: 5rpx;
+}
+
+.adjustment-selector {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 15rpx;
+}
+
+.adjustment-option {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 20rpx 25rpx;
+  border: 2rpx solid #e1e8ed;
+  border-radius: 12rpx;
+  background: #fafbfc;
+  transition: all 0.3s;
+}
+
+.adjustment-option:active {
+  transform: scale(0.98);
+}
+
+.adjustment-option.active {
+  border-color: #4A90E2;
+  background: rgba(74, 144, 226, 0.05);
+}
+
+.option-check {
+  width: 32rpx;
+  height: 32rpx;
+  border: 2rpx solid #ddd;
+  border-radius: 50%;
+  margin-right: 15rpx;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.option-check.checked {
+  border-color: #4A90E2;
+  background: #4A90E2;
+}
+
+.option-check.checked::after {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 18rpx;
+  font-weight: bold;
+}
+
+.option-text {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.adjustment-hint {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 15rpx;
+  line-height: 1.4;
+  background: #f8f9fa;
+  padding: 15rpx 20rpx;
+  border-radius: 8rpx;
+  border-left: 4rpx solid #4A90E2;
+}
+
 /* 提交区域 */
 .submit-section { position: sticky; bottom: 0; background:#fff; padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom)); box-shadow: 0 -8rpx 24rpx rgba(0,0,0,.06); }
+.submit-tip { text-align: center; margin-bottom: 20rpx; color: #666; font-size: 24rpx; }
 .submit-btn { width:auto; min-width: 420rpx; padding:0 40rpx; height:96rpx; line-height:96rpx; border-radius:16rpx; margin:0 auto; background:linear-gradient(135deg,#4A90E2,#357ABD); color:#fff; font-size:32rpx; box-shadow:0 12rpx 24rpx rgba(74,144,226,.25); display:flex; align-items:center; justify-content:center; }
 .submit-btn[disabled] { opacity:.8 } 

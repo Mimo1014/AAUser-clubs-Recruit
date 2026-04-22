@@ -14,18 +14,30 @@
   </view>
 
   <!-- 统计卡片 -->
-  <view class="stats-cards">
-    <view class="card">
-      <text class="num">{{stats.totalApplications || 0}}</text>
-      <text class="label">总申请数</text>
+  <view class="stats-section">
+    <view class="stats-header">
+      <view class="stats-title">
+        <text class="title-text">数据统计</text>
+        <text class="update-time" wx:if="{{lastUpdateTime}}">更新于 {{lastUpdateTime}}</text>
+      </view>
+      <button class="refresh-btn {{refreshing ? 'refreshing' : ''}}" size="mini" bindtap="refreshData">
+        <text class="refresh-icon">{{refreshing ? '⟳' : '↻'}}</text>
+      </button>
     </view>
-    <view class="card">
-      <text class="num highlight">{{stats.pendingApplications || 0}}</text>
-      <text class="label">待审核</text>
-    </view>
-    <view class="card">
-      <text class="num">{{stats.totalClubs || 0}}</text>
-      <text class="label">社团数量</text>
+    
+    <view class="stats-cards">
+      <view class="card">
+        <text class="num">{{stats.totalApplications || 0}}</text>
+        <text class="label">总申请数</text>
+      </view>
+      <view class="card">
+        <text class="num highlight">{{stats.pendingApplications || 0}}</text>
+        <text class="label">待审核</text>
+      </view>
+      <view class="card">
+        <text class="num">{{stats.totalClubs || 0}}</text>
+        <text class="label">社团数量</text>
+      </view>
     </view>
   </view>
 
@@ -63,6 +75,15 @@
           <text class="menu-desc">审核学生的社团申请</text>
         </view>
         <view class="badge" wx:if="{{stats.pendingApplications > 0}}">{{stats.pendingApplications}}</view>
+        <text class="menu-arrow">›</text>
+      </navigator>
+
+      <navigator class="menu-item" url="/pages/admin/student-info/student-info">
+        <view class="menu-icon">📋</view>
+        <view class="menu-content">
+          <text class="menu-title">学生信息</text>
+          <text class="menu-desc">汇总导出学生联系方式</text>
+        </view>
         <text class="menu-arrow">›</text>
       </navigator>
     </view>

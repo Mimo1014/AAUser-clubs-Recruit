@@ -1,0 +1,132 @@
+.privacy-page {
+  min-height: 100vh;
+  background: #f8f9fa;
+  padding: 0;
+}
+
+.header {
+  background: linear-gradient(135deg, #4A90E2, #357abd);
+  color: white;
+  padding: 40rpx 32rpx 32rpx;
+  text-align: center;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.update-time {
+  font-size: 24rpx;
+  opacity: 0.9;
+}
+
+.content {
+  max-height: calc(100vh - 160rpx);
+  padding: 32rpx;
+}
+
+.section {
+  background: white;
+  border-radius: 16rpx;
+  margin-bottom: 24rpx;
+  padding: 32rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.06);
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1f2d3d;
+  margin-bottom: 24rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 2rpx solid #e8ecf0;
+}
+
+.section-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.paragraph {
+  font-size: 28rpx;
+  color: #576b7d;
+  line-height: 1.6;
+  margin-bottom: 8rpx;
+}
+
+.list-item {
+  font-size: 26rpx;
+  color: #7b8a97;
+  line-height: 1.5;
+  padding-left: 16rpx;
+  position: relative;
+}
+
+.list-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12rpx;
+  width: 6rpx;
+  height: 6rpx;
+  background: #4A90E2;
+  border-radius: 50%;
+}
+
+.footer {
+  background: white;
+  border-radius: 16rpx;
+  padding: 40rpx 32rpx;
+  text-align: center;
+  margin-top: 24rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.06);
+}
+
+.footer-text {
+  font-size: 28rpx;
+  color: #576b7d;
+  margin-bottom: 32rpx;
+  display: block;
+}
+
+.contact-btn {
+  background: linear-gradient(135deg, #1abc9c, #16a085);
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.contact-btn::after {
+  border: none;
+}
+
+/* 适配小屏幕 */
+@media (max-width: 350px) {
+  .content {
+    padding: 24rpx;
+  }
+  
+  .section {
+    padding: 24rpx;
+  }
+  
+  .section-title {
+    font-size: 30rpx;
+  }
+  
+  .paragraph {
+    font-size: 26rpx;
+  }
+  
+  .list-item {
+    font-size: 24rpx;
+  }
+}
+
+

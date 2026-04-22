@@ -7,7 +7,7 @@
       
       <view class="form-group">
         <text class="label required">社团名称</text>
-        <input class="input" name="name" placeholder="请输入社团名称" value="{{formData.name}}" bindinput="onInputChange" data-field="name" maxlength="20" />
+        <textarea class="textarea" name="name" placeholder="请输入社团名称" value="{{formData.name}}" bindinput="onInputChange" data-field="name" maxlength="30" />
       </view>
 
       <view class="form-group">
@@ -21,7 +21,7 @@
 
       <view class="form-group">
         <text class="label required">简短描述</text>
-        <input class="input" name="description" placeholder="请输入社团简短描述" value="{{formData.description}}" bindinput="onInputChange" data-field="description" maxlength="50" />
+        <textarea class="textarea" name="description" placeholder="请输入社团简短描述" value="{{formData.description}}" bindinput="onInputChange" data-field="description" maxlength="50" />
       </view>
 
       <view class="form-group">
@@ -82,17 +82,17 @@
       
       <view class="form-group">
         <text class="label">QQ群</text>
-        <input class="input" name="qq" placeholder="请输入QQ群号" value="{{formData.contactInfo.qq}}" bindinput="onContactChange" data-field="qq" type="number" />
+        <textarea class="textarea" name="qq" placeholder="请输入QQ群号" value="{{formData.contactInfo.qq}}" bindinput="onContactChange" data-field="qq" type="number" />
       </view>
 
       <view class="form-group">
         <text class="label">微信群</text>
-        <input class="input" name="wechat" placeholder="请输入微信群号或二维码" value="{{formData.contactInfo.wechat}}" bindinput="onContactChange" data-field="wechat" />
+        <textarea class="textarea" name="wechat" placeholder="请输入微信群号或二维码" value="{{formData.contactInfo.wechat}}" bindinput="onContactChange" data-field="wechat" />
       </view>
 
       <view class="form-group">
         <text class="label">邮箱</text>
-        <input class="input" name="email" placeholder="请输入邮箱地址" value="{{formData.contactInfo.email}}" bindinput="onContactChange" data-field="email" />
+        <textarea class="textarea" name="email" placeholder="请输入邮箱地址" value="{{formData.contactInfo.email}}" bindinput="onContactChange" data-field="email" />
       </view>
     </view>
 
@@ -112,7 +112,7 @@
           
           <view class="form-group">
             <text class="label required">部门名称</text>
-            <input class="input" placeholder="请输入部门名称" value="{{item.name}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="name" maxlength="20" />
+            <textarea class="textarea" placeholder="请输入部门名称" value="{{item.name}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="name" maxlength="20" />
           </view>
           
           <view class="form-group">
@@ -123,11 +123,11 @@
           <view class="form-row">
             <view class="form-group half">
               <text class="label required">社员名额</text>
-              <input class="input" type="number" placeholder="必填" value="{{item.maxMembers}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="maxMembers" />
+              <textarea class="textarea" type="number" placeholder="必填" value="{{item.maxMembers}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="maxMembers" />
             </view>
             <view class="form-group half">
               <text class="label required">干事名额</text>
-              <input class="input" type="number" placeholder="必填" value="{{item.maxOfficers}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="maxOfficers" />
+              <textarea class="textarea" type="number" placeholder="必填" value="{{item.maxOfficers}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="maxOfficers" />
             </view>
           </view>
 

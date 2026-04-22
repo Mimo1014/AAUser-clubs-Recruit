@@ -28,6 +28,10 @@ Page({
   },
 
   onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setSelected(1)
+    }
+
     // 页面显示时刷新数据
     this.loadClubs()
   },
@@ -165,72 +169,95 @@ Page({
   },
 
   // 降级加载方案
-  fallbackLoadClubs() {
+  async fallbackLoadClubs() {
     const db = wx.cloud.database()
+    const _ = db.command
+    const MAX_LIMIT = 20 // 小程序端单次查询最大限制为20条
     
-    db.collection('clubs')
-      .where({ status: 'active' })
-      .field({
-        name: true,
-        category: true,
-        description: true,
-        logo: true,
-        bannerImage: true,
-        contactInfo: true,
-        departments: true,
-        createTime: true
-      })
-      .limit(50) // 限制数量
-      .orderBy('createTime', 'desc')
-      .get()
-      .then(async res => {
-        const baseClubs = (res.data || []).map(c => ({
-          ...c,
-          contactText: this.formatContact(c.contactInfo),
-          memberCount: 0 // 降级时不统计成员数
-        }))
-
-        this.setData({
-          clubs: baseClubs,
-          filteredClubs: baseClubs,
-          loading: false
-        })
-      })
-      .catch(async err => {
-        console.error('加载社团失败:', err)
+    try {
+      // 先获取总数
+      const countRes = await db.collection('clubs')
+        .where({ status: 'active' })
+        .count()
+      
+      const total = countRes.total
+      // console.log(`降级方案：社团总数 ${total}`)
+      
+      // 分批获取所有社团
+      let allClubs = []
+      const batchTimes = Math.ceil(total / MAX_LIMIT)
+      // console.log(`降级方案：需要分${batchTimes}批查询，每批${MAX_LIMIT}条`)
+      
+      for (let i = 0; i < batchTimes; i++) {
+        // console.log(`降级方案：正在查询第${i + 1}批，跳过${i * MAX_LIMIT}条`)
+        const res = await db.collection('clubs')
+          .where({ status: 'active' })
+          .field({
+            name: true,
+            category: true,
+            description: true,
+            logo: true,
+            bannerImage: true,
+            contactInfo: true,
+            departments: true,
+            createTime: true
+          })
+          .orderBy('createTime', 'desc')
+          .skip(i * MAX_LIMIT)
+          .limit(MAX_LIMIT)
+          .get()
         
-        // 如果权限错误，尝试不带条件的查询
-        if (err.errCode === -502001 || err.errCode === 1) {
-          console.log('尝试无条件查询...')
-          return db.collection('clubs')
-            .get()
-            .then(async res2 => {
-              const activeClubs = res2.data.filter(club => club.status === 'active').map(c => ({
-                ...c,
-                contactText: this.formatContact(c.contactInfo)
-              }))
+        // console.log(`降级方案：第${i + 1}批查询结果: ${res.data.length}条`)
+        allClubs = allClubs.concat(res.data || [])
+        // console.log(`降级方案：当前累计: ${allClubs.length}条`)
+      }
+      
+      const baseClubs = allClubs.map(c => ({
+        ...c,
+        contactText: this.formatContact(c.contactInfo),
+        memberCount: 0 // 降级时不统计成员数
+      }))
 
-              // 动态统计成员数
-              const withCounts = await Promise.all(activeClubs.map(async (c) => {
-                try {
-                  const cnt = await db.collection('applications')
-                    .where({ clubId: c._id, status: _.in(['approved', 'interview']) })
-                    .count()
-                  return { ...c, memberCount: (cnt && cnt.total) || 0 }
-                } catch (err2) {
-                  console.warn('统计成员数失败:', err2)
-                  return { ...c, memberCount: 0 }
-                }
-              }))
+      this.setData({
+        clubs: baseClubs,
+        filteredClubs: baseClubs,
+        loading: false
+      })
+      
+      // console.log(`降级方案加载完成: ${baseClubs.length}个社团`)
+    } catch (err) {
+      console.error('降级方案加载失败:', err)
+      
+      // 如果权限错误，尝试不带条件的查询
+      if (err.errCode === -502001 || err.errCode === 1) {
+        console.log('尝试无条件查询...')
+        try {
+          const res2 = await db.collection('clubs').get()
+          const activeClubs = res2.data.filter(club => club.status === 'active').map(c => ({
+            ...c,
+            contactText: this.formatContact(c.contactInfo)
+          }))
 
-              this.setData({
-                clubs: withCounts,
-                filteredClubs: withCounts,
-                loading: false
-              })
-            })
-        } else {
-          // 如果还是失败，显示空数据和错误信息
+          // 动态统计成员数
+          const withCounts = await Promise.all(activeClubs.map(async (c) => {
+            try {
+              const cnt = await db.collection('applications')
+                .where({ clubId: c._id, status: _.in(['approved', 'interview']) })
+                .count()
+              return { ...c, memberCount: (cnt && cnt.total) || 0 }
+            } catch (err2) {
+              console.warn('统计成员数失败:', err2)
+              return { ...c, memberCount: 0 }
+            }
+          }))
+
+          this.setData({
+            clubs: withCounts,
+            filteredClubs: withCounts,
+            loading: false
+          })
+        } catch (err3) {
+          console.error('无条件查询也失败:', err3)
           this.setData({
             clubs: [],
             filteredClubs: [],
@@ -243,7 +270,21 @@ Page({
             duration: 3000
           })
         }
-      })
+      } else {
+        // 如果还是失败，显示空数据和错误信息
+        this.setData({
+          clubs: [],
+          filteredClubs: [],
+          loading: false
+        })
+        
+        wx.showToast({
+          title: '数据库尚未初始化，请联系管理员',
+          icon: 'none',
+          duration: 3000
+        })
+      }
+    }
   },
 
   // 搜索社团

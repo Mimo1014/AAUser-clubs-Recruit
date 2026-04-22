@@ -2,6 +2,7 @@
 const app = getApp()
 const { getImagePath, getTempFileURL, uploadFile, previewImage } = require('../../../utils/imageManager')
 const { CLUB_CATEGORIES } = require('../../../utils/constants')
+const { globalCache } = require('../../../utils/cache-manager')
 
 Page({
   data: {
@@ -20,6 +21,7 @@ Page({
       },
       departments: [
         {
+          id: 'dept_' + Date.now() + '_default', // 添加默认部门ID
           name: '',
           description: '',
           requirements: '',
@@ -113,10 +115,16 @@ Page({
     })
   },
 
+  // 生成部门唯一ID
+  generateDepartmentId() {
+    return 'dept_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
+  },
+
   // 添加部门
   addDepartment() {
     const departments = [...this.data.formData.departments]
     departments.push({
+      id: this.generateDepartmentId(), // 添加唯一ID
       name: '',
       description: '',
       requirements: '',
@@ -315,6 +323,11 @@ Page({
       wx.hideLoading()
       
       if (result._id) {
+        // 清除社团相关缓存
+        globalCache.delete('clubs_manage_all')
+        globalCache.delete('clubs_active')
+        console.log('创建社团成功，已清除缓存')
+        
         wx.showToast({
           title: '创建成功',
           icon: 'success'

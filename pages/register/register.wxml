@@ -46,11 +46,25 @@
         <view class="picker-display">{{secondaryDepartmentName || '请选择第二志愿部门'}}</view>
       </picker>
     </view>
+    <view class="field-group">
+      <text class="field-label required-label">是否服从调剂</text>
+      <view class="adjustment-selector">
+        <view class="adjustment-option {{obeyAdjustment === true ? 'active' : ''}}" bindtap="selectAdjustment" data-value="true">
+          <view class="option-check {{obeyAdjustment === true ? 'checked' : ''}}"></view>
+          <text class="option-text">服从调剂</text>
+        </view>
+        <view class="adjustment-option {{obeyAdjustment === false ? 'active' : ''}}" bindtap="selectAdjustment" data-value="false">
+          <view class="option-check {{obeyAdjustment === false ? 'checked' : ''}}"></view>
+          <text class="option-text">不服从调剂</text>
+        </view>
+      </view>
+      <view class="adjustment-hint">服从调剂：若所选志愿部门已满，可调剂到其他部门</view>
+    </view>
   </view>
 
   <!-- 个人照片 -->
   <view class="form-section">
-    <view class="section-title required">个人照片</view>
+    <view class="section-title">个人照片</view>
     <view class="photo-upload">
       <view class="photo-preview" wx:if="{{personalPhoto}}">
         <image class="preview-img" src="{{personalPhoto}}" mode="aspectFill" bindtap="previewPhoto"></image>
@@ -77,12 +91,32 @@
         <input class="field-input" placeholder="请输入真实姓名" bindinput="onFieldInput" data-field="realName" value="{{formData.realName}}" />
       </view>
       <view class="field-group">
+        <text class="field-label">性别</text>
+        <picker mode="selector" range="{{genderOptions}}" bindchange="onGenderChange" value="{{genderIndex}}">
+          <view class="picker-display">
+            {{formData.gender || '请选择性别'}}
+          </view>
+        </picker>
+      </view>
+      <view class="field-group">
         <text class="field-label">学号</text>
         <input class="field-input" type="number" maxlength="8" placeholder="请输入8位学号" bindinput="onFieldInput" data-field="studentId" value="{{formData.studentId}}" />
       </view>
       <view class="field-group">
+        <text class="field-label">政治面貌</text>
+        <picker mode="selector" range="{{politicalOptions}}" bindchange="onPoliticalChange" value="{{politicalIndex}}">
+          <view class="picker-display">
+            {{formData.politicalStatus || '请选择政治面貌'}}
+          </view>
+        </picker>
+      </view>
+      <view class="field-group">
         <text class="field-label">联系电话</text>
         <input class="field-input" type="number" placeholder="请输入手机号" bindinput="onFieldInput" data-field="phone" value="{{formData.phone}}" />
+      </view>
+      <view class="field-group">
+        <text class="field-label">学院</text>
+        <input class="field-input" placeholder="请输入学院" bindinput="onFieldInput" data-field="college" value="{{formData.college}}" />
       </view>
       <view class="field-group">
         <text class="field-label">专业</text>
@@ -99,25 +133,25 @@
     </view>
   </view>
 
-  <!-- 生活经历 -->
+  <!-- 个人简历 -->
   <view class="form-section">
-    <view class="section-title required">生活经历</view>
+    <view class="section-title required">个人简历</view>
     <textarea class="textarea-field" placeholder="请简要描述您的生活经历、兴趣爱好、特长等（200字以内）" bindinput="onFieldInput" data-field="lifeExperience" value="{{formData.lifeExperience}}" maxlength="200"></textarea>
     <view class="char-count">{{formData.lifeExperience.length || 0}}/200</view>
   </view>
 
-  <!-- 想要的收获 -->
+  <!-- 自我介绍及对社团的认识 -->
   <view class="form-section">
-    <view class="section-title required">想要的收获</view>
-    <textarea class="textarea-field" placeholder="请描述您希望在社团中获得什么样的收获和体验（200字以内）" bindinput="onFieldInput" data-field="expectedGain" value="{{formData.expectedGain}}" maxlength="200"></textarea>
-    <view class="char-count">{{formData.expectedGain.length || 0}}/200</view>
+    <view class="section-title required">自我介绍及对社团的认识</view>
+    <textarea class="textarea-field" placeholder="请简单介绍一下自己，并谈谈对本社团的认识和看法（300字以内）" bindinput="onFieldInput" data-field="selfIntroduction" value="{{formData.selfIntroduction}}" maxlength="300"></textarea>
+    <view class="char-count">{{formData.selfIntroduction.length || 0}}/300</view>
   </view>
 
-  <!-- 自我介绍 -->
+  <!-- 想要的收获 -->
   <view class="form-section">
-    <view class="section-title">自我介绍</view>
-    <textarea class="textarea-field" placeholder="请简单介绍一下自己（选填，300字以内）" bindinput="onFieldInput" data-field="selfIntroduction" value="{{formData.selfIntroduction}}" maxlength="300"></textarea>
-    <view class="char-count">{{formData.selfIntroduction.length || 0}}/300</view>
+    <view class="section-title">想要的收获</view>
+    <textarea class="textarea-field" placeholder="请描述您希望在社团中获得什么样的收获和体验（选填，200字以内）" bindinput="onFieldInput" data-field="expectedGain" value="{{formData.expectedGain}}" maxlength="200"></textarea>
+    <view class="char-count">{{formData.expectedGain.length || 0}}/200</view>
   </view>
 
   <!-- 特长技能（仅干事） -->

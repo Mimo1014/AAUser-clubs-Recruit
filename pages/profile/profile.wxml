@@ -1,16 +1,28 @@
 <!--profile.wxml-->
 <view class="container">
-  <!-- 用户信息头部 -->
-  <view class="user-header">
-    <view class="user-info">
-      <image class="avatar" src="{{userInfo.avatarUrl || defaultAvatar}}" mode="aspectFill"></image>
-      <view class="user-text">
-        <text class="nickname">{{userInfo.nickName}}</text>
-        <text class="role">{{roleText}}</text>
-      </view>
+  <!-- 游客模式提示 -->
+  <view class="guest-mode" wx:if="{{isGuest}}">
+    <view class="guest-card">
+      <image class="guest-avatar" src="{{defaultAvatar}}" mode="aspectFill"></image>
+      <text class="guest-title">您还未登录</text>
+      <text class="guest-hint">登录后可以报名社团、查看申请进度、接收消息通知</text>
+      <button class="login-btn" bindtap="goToLogin">立即登录</button>
     </view>
-    <navigator class="edit-btn" hover-class="none" url="/pages/profile-edit/profile-edit">编辑资料</navigator>
   </view>
+
+  <!-- 已登录用户界面 -->
+  <view wx:else>
+    <!-- 用户信息头部 -->
+    <view class="user-header">
+      <view class="user-info">
+        <image class="avatar" src="{{userInfo.avatarUrl || defaultAvatar}}" mode="aspectFill"></image>
+        <view class="user-text">
+          <text class="nickname">{{userInfo.nickName}}</text>
+          <text class="role">{{roleText}}</text>
+        </view>
+      </view>
+      <navigator class="edit-btn" hover-class="none" url="/pages/profile-edit/profile-edit">编辑资料</navigator>
+    </view>
 
   <!-- 我的申请 -->
   <view class="section">
@@ -22,12 +34,31 @@
             <image class="club-logo" src="{{item.clubInfo.logo || defaultLogo}}" mode="aspectFill"></image>
             <view class="club-text">
               <text class="club-name">{{item.clubInfo.name}}</text>
-              <text class="dept-name">{{item.departmentName}}</text>
+              <text class="dept-name">
+                {{item.status === 'approved' && item.assignedDepartmentName ? item.assignedDepartmentName : item.departmentName}}
+              </text>
             </view>
           </view>
           <view class="app-status {{item.status}}">
             <text>{{getStatusText(item.status, item.type)}}</text>
           </view>
+        </view>
+        
+        <!-- 已通过且有分配部门时，显示录取信息 -->
+        <view class="assigned-info" wx:if="{{item.status === 'approved' && item.assignedDepartmentName}}">
+          <view class="assigned-icon">🎉</view>
+          <view class="assigned-text">
+            <text class="assigned-title">恭喜！已录取</text>
+            <text class="assigned-dept">分配部门：{{item.assignedDepartmentName}}</text>
+          </view>
+        </view>
+        
+        <!-- 志愿信息（干事申请） -->
+        <view class="preference-info" wx:if="{{item.type === 'officer'}}">
+          <text class="preference-label">第一志愿：</text>
+          <text class="preference-value">{{item.departmentName}}</text>
+          <text class="preference-label" wx:if="{{item.secondaryDepartmentName}}" style="margin-left: 20rpx;">第二志愿：</text>
+          <text class="preference-value" wx:if="{{item.secondaryDepartmentName}}">{{item.secondaryDepartmentName}}</text>
         </view>
         
         <view class="app-type">
@@ -36,7 +67,7 @@
         </view>
         
         <view class="app-time">
-          <text class="time-label">申请时间：</text>
+          <text class="type-label">申请时间：</text>
           <text class="time-value">{{item.formattedTime}}</text>
         </view>
         
@@ -96,16 +127,17 @@
     </view>
   </view>
 
-  <!-- 管理员入口 -->
-  <view class="admin-section" wx:if="{{role !== 'student'}}">
-    <navigator class="admin-btn" url="/pages/admin/admin">
-      <image class="admin-icon" src="{{adminIcon}}"></image>
-      <text>管理后台</text>
-    </navigator>
-  </view>
+    <!-- 管理员入口 -->
+    <view class="admin-section" wx:if="{{role !== 'student'}}">
+      <navigator class="admin-btn" url="/pages/admin/admin">
+        <image class="admin-icon" src="{{adminIcon}}"></image>
+        <text>管理后台</text>
+      </navigator>
+    </view>
 
-  <!-- 加载状态 -->
-  <view class="loading-state" wx:if="{{loading}}">
-    <text>加载中...</text>
+    <!-- 加载状态 -->
+    <view class="loading-state" wx:if="{{loading}}">
+      <text>加载中...</text>
+    </view>
   </view>
 </view> 

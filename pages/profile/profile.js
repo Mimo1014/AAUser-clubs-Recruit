@@ -1,6 +1,12 @@
 // pages/profile/profile.js
 const app = getApp()
 const { getImagePath, getTempFileURL } = require('../../utils/imageManager')
+const { checkLogin } = require('../../utils/auth')
+const { globalCache } = require('../../utils/cache-manager')
+
+// 消息缓存键
+const MESSAGE_CACHE_KEY = 'profile_messages'
+const MESSAGE_CACHE_TTL = 60000 // 1分钟缓存
 
 Page({
   data: {
@@ -10,6 +16,7 @@ Page({
     applications: [],
     messages: [],
     loading: true,
+    isGuest: false, // 是否是游客模式
     // 动态资源
     emptyIcon: '',
     adminIcon: '',
@@ -19,7 +26,17 @@ Page({
 
   onLoad() {
     this.initImages()
-    this.loadUserInfo()
+    // 检查是否登录
+    if (checkLogin()) {
+      this.setData({ isGuest: false })
+      this.loadUserInfo()
+    } else {
+      // 游客模式
+      this.setData({ 
+        isGuest: true,
+        loading: false 
+      })
+    }
   },
 
   async initImages() {
@@ -43,16 +60,27 @@ Page({
   },
 
   onShow() {
-    if (this.data.userInfo._openid || this.data.userInfo.nickName) {
-      this.loadData()
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setSelected(2)
     }
-    // 同步角色
-    const app = getApp()
-    if (app.checkUserRole) {
-      app.checkUserRole().then(u => {
-        this.setData({ role: u.role || app.globalData.userRole || 'student' })
-        this.setRoleText()
-      })
+
+    // 重新检查登录状态
+    if (checkLogin()) {
+      this.setData({ isGuest: false })
+      if (this.data.userInfo._openid || this.data.userInfo.nickName) {
+        this.loadData()
+      }
+      // 同步角色
+      const app = getApp()
+      if (app.checkUserRole) {
+        app.checkUserRole().then(u => {
+          this.setData({ role: u.role || app.globalData.userRole || 'student' })
+          this.setRoleText()
+        })
+      }
+    } else {
+      // 游客模式
+      this.setData({ isGuest: true })
     }
   },
 
@@ -124,13 +152,56 @@ Page({
     }).then(res => {
       if (res.result.success) {
         const applications = res.result.data.map(app => {
-          // 获取部门名称
-          const department = app.clubInfo && app.clubInfo.departments ? app.clubInfo.departments.find(dept => dept.id === app.departmentId) : null
+          let departmentName = '未知部门'
+          let assignedDepartmentName = '' // 分配的部门名称
+          let secondaryDepartmentName = '' // 第二志愿部门名称
+          
+          if (app.clubInfo && app.clubInfo.departments) {
+            const departments = app.clubInfo.departments
+            
+            // 获取第一志愿部门名称
+            const department = departments.find(dept => 
+              dept.id === app.primaryDepartmentId || 
+              dept._id === app.departmentId || 
+              dept.id === app.departmentId
+            )
+            if (department) {
+              departmentName = department.name
+            }
+            
+            // 获取第二志愿部门名称
+            if (app.secondaryDepartmentId) {
+              const secondDept = departments.find(dept => 
+                dept.id === app.secondaryDepartmentId || 
+                dept._id === app.secondaryDepartmentId
+              )
+              if (secondDept) {
+                secondaryDepartmentName = secondDept.name
+              }
+            }
+            
+            // 获取分配的部门名称（已通过的申请才有）
+            if (app.assignedDepartmentId) {
+              const assignedDept = departments.find(dept => 
+                dept.id === app.assignedDepartmentId || 
+                dept._id === app.assignedDepartmentId ||
+                dept.departmentId === app.assignedDepartmentId ||
+                dept.name === app.assignedDepartmentId
+              )
+              if (assignedDept) {
+                assignedDepartmentName = assignedDept.name
+              }
+            }
+          }
+          
           const time = app.createTime || app.updateTime || app.reviewTime || null
           const formattedTime = time ? this.formatTime(time) : '--'
+          
           return {
             ...app,
-            departmentName: (department && department.name) || '未知部门',
+            departmentName,
+            secondaryDepartmentName,
+            assignedDepartmentName, // 最终分配的部门
             displayTime: time,
             formattedTime
           }
@@ -143,27 +214,39 @@ Page({
   },
 
   // 加载消息
-  loadMessages() {
-    const db = wx.cloud.database()
-    const _ = db.command
-    return db.collection('messages')
-      .where(_.or([
-        { toOpenid: app.globalData.openid },
-        { fromOpenid: app.globalData.openid }
-      ]))
-      .orderBy('createTime', 'desc')
-      .limit(20)
-      .get()
-      .then(res => {
-        const list = (res.data || []).map(m => ({ ...m, isSentByMe: m.fromOpenid === app.globalData.openid }))
-        this.setData({ messages: list })
-        // 仅对收件箱未读进行已读标记
-        this.markDisplayedMessagesAsRead(list.filter(m => !m.isSentByMe))
-        this.refreshTabbarRedDot()
-      })
-      .catch(err => {
-        console.error('加载消息失败:', err)
-      })
+  async loadMessages() {
+    try {
+      // ✅ 优化：添加消息缓存，减少频繁查询
+      const cacheKey = `${MESSAGE_CACHE_KEY}_${app.globalData.openid}`
+      let messages = globalCache.get(cacheKey)
+      
+      if (!messages) {
+        const db = wx.cloud.database()
+        const _ = db.command
+        const res = await db.collection('messages')
+          .where(_.or([
+            { toOpenid: app.globalData.openid },
+            { fromOpenid: app.globalData.openid }
+          ]))
+          .orderBy('createTime', 'desc')
+          .limit(20)
+          .get()
+        
+        messages = res.data || []
+        
+        // 缓存消息列表（1分钟）
+        globalCache.set(cacheKey, messages, MESSAGE_CACHE_TTL)
+      }
+      
+      const list = messages.map(m => ({ ...m, isSentByMe: m.fromOpenid === app.globalData.openid }))
+      this.setData({ messages: list })
+      
+      // 仅对收件箱未读进行已读标记
+      this.markDisplayedMessagesAsRead(list.filter(m => !m.isSentByMe))
+      this.refreshTabbarRedDot()
+    } catch (err) {
+      console.error('加载消息失败:', err)
+    }
   },
 
   // 将当前列表中未读消息标记为已读（仅限当前展示的条目）
@@ -203,6 +286,11 @@ Page({
         db.collection('messages').doc(id).remove().then(() => {
           this.setData({ messages: (this.data.messages || []).filter(m => m._id !== id) })
           this.refreshTabbarRedDot()
+          
+          // ✅ 清除消息缓存，确保下次加载最新数据
+          const cacheKey = `${MESSAGE_CACHE_KEY}_${app.globalData.openid}`
+          globalCache.delete(cacheKey)
+          
           wx.showToast({ title: '已删除' })
         }).catch(() => wx.showToast({ title: '删除失败', icon: 'none' }))
       }
@@ -284,5 +372,10 @@ Page({
         this.refreshTabbarRedDot()
       })
       .catch(() => {})
+  },
+  
+  // 跳转到登录页
+  goToLogin() {
+    wx.navigateTo({ url: '/pages/login/login' })
   }
 }) 

@@ -107,24 +107,47 @@ const CacheUtils = {
     if (!clubs) {
       try {
         const db = wx.cloud.database()
-        const res = await db.collection('clubs')
-          .where({ status: 'active' })
-          .field({
-            name: true,
-            category: true,
-            description: true,
-            logo: true,
-            bannerImage: true,
-            contactInfo: true,
-            departments: true,
-            createTime: true
-          })
-          .orderBy('createTime', 'desc')
-          .get()
+        const MAX_LIMIT = 20 // 小程序端单次查询最大限制为20条（云函数端可以100条）
         
-        clubs = res.data || []
+        // 先获取总数
+        const countRes = await db.collection('clubs')
+          .where({ status: 'active' })
+          .count()
+        
+        const total = countRes.total
+        // console.log(`社团总数: ${total}`)
+        
+        // 分批获取所有社团
+        clubs = []
+        const batchTimes = Math.ceil(total / MAX_LIMIT)
+        // console.log(`需要分${batchTimes}批查询，每批${MAX_LIMIT}条`)
+        
+        for (let i = 0; i < batchTimes; i++) {
+          // console.log(`正在查询第${i + 1}批，跳过${i * MAX_LIMIT}条`)
+          const res = await db.collection('clubs')
+            .where({ status: 'active' })
+            .field({
+              name: true,
+              category: true,
+              description: true,
+              logo: true,
+              bannerImage: true,
+              contactInfo: true,
+              departments: true,
+              createTime: true
+            })
+            .orderBy('createTime', 'desc')
+            .skip(i * MAX_LIMIT)
+            .limit(MAX_LIMIT)
+            .get()
+          
+          // console.log(`第${i + 1}批查询结果: ${res.data.length}条`)
+          clubs = clubs.concat(res.data || [])
+          // console.log(`当前累计: ${clubs.length}条`)
+        }
+        
         globalCache.set(cacheKey, clubs, 300000) // 5分钟缓存
-        console.log(`缓存社团列表: ${clubs.length}个社团`)
+        // console.log(`缓存社团列表完成: ${clubs.length}个社团`)
       } catch (error) {
         console.error('获取社团列表失败:', error)
         return []

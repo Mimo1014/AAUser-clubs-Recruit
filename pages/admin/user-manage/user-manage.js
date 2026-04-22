@@ -8,6 +8,8 @@ Page({
     // 社团分配相关
     showClubModal: false,
     clubs: [],
+    filteredClubs: [], // 过滤后的社团列表
+    clubSearchKeyword: '', // 社团搜索关键词
     clubDepartments: {},
     currentUser: {},
     selectedClubId: ''
@@ -31,18 +33,52 @@ Page({
     }
   },
 
-  // 加载社团列表及部门
+  // 加载社团列表及部门（使用分页查询获取所有社团）
   async loadClubs() {
     try {
       const db = wx.cloud.database()
-      const result = await db.collection('clubs')
-        .field({ name: true, description: true, logo: true, status: true, departments: true, _id: true })
+      const MAX_LIMIT = 20 // 小程序端单次查询最大限制为20条
+      
+      // 先获取总数
+      const countRes = await db.collection('clubs')
         .where({ status: 'active' })
-        .get()
+        .count()
+      
+      const total = countRes.total
+      // console.log(`用户授权页面：社团总数 ${total}`)
+      
+      // 分批获取所有社团
+      let allClubs = []
+      const batchTimes = Math.ceil(total / MAX_LIMIT)
+      // console.log(`用户授权页面：需要分${batchTimes}批查询，每批${MAX_LIMIT}条`)
+      
+      for (let i = 0; i < batchTimes; i++) {
+        const result = await db.collection('clubs')
+          .field({ name: true, description: true, logo: true, status: true, departments: true, _id: true })
+          .where({ status: 'active' })
+          .orderBy('name', 'asc')
+          .skip(i * MAX_LIMIT)
+          .limit(MAX_LIMIT)
+          .get()
+        
+        allClubs = allClubs.concat(result.data || [])
+        // console.log(`用户授权页面：第${i + 1}批获取${result.data.length}个社团，当前累计${allClubs.length}个`)
+      }
+      
       const depMap = {}
-      ;(result.data || []).forEach(c => { depMap[c._id] = (c.departments || []).map(d => d.name) })
-      this.setData({ clubs: result.data || [], clubDepartments: depMap })
-    } catch (error) { console.error('加载社团列表失败:', error) }
+      allClubs.forEach(c => { depMap[c._id] = (c.departments || []).map(d => d.name) })
+      
+      this.setData({ 
+        clubs: allClubs, 
+        filteredClubs: allClubs, // 初始时显示所有社团
+        clubDepartments: depMap 
+      })
+      
+      // console.log(`用户授权页面：加载完成，共${allClubs.length}个社团`)
+    } catch (error) { 
+      console.error('加载社团列表失败:', error) 
+      wx.showToast({ title: '加载社团失败', icon: 'none' })
+    }
   },
 
   onSearchInput(e) { this.setData({ searchKeyword: e.detail.value }) },
@@ -115,7 +151,42 @@ Page({
     finally{ wx.hideLoading() }
   },
 
+  // 社团搜索功能
+  onClubSearchInput(e) {
+    const keyword = e.detail.value.trim().toLowerCase()
+    this.setData({ clubSearchKeyword: keyword })
+    this.filterClubs(keyword)
+  },
+
+  filterClubs(keyword) {
+    const { clubs } = this.data
+    if (!keyword) {
+      // 如果搜索关键词为空，显示所有社团
+      this.setData({ filteredClubs: clubs })
+      return
+    }
+
+    // 根据关键词过滤社团（搜索社团名称和描述）
+    const filtered = clubs.filter(club => {
+      const name = (club.name || '').toLowerCase()
+      const desc = (club.description || '').toLowerCase()
+      return name.includes(keyword) || desc.includes(keyword)
+    })
+
+    this.setData({ filteredClubs: filtered })
+    // console.log(`社团搜索：关键词"${keyword}"，找到${filtered.length}个结果`)
+  },
+
   // 弹窗控制
-  hideClubModal() { this.setData({ showClubModal: false, currentUser: {}, selectedClubId: '' }) },
+  hideClubModal() { 
+    this.setData({ 
+      showClubModal: false, 
+      currentUser: {}, 
+      selectedClubId: '',
+      clubSearchKeyword: '',
+      filteredClubs: this.data.clubs // 关闭弹窗时重置过滤列表
+    }) 
+  },
+  
   stopPropagation() {}
 }) 

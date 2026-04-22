@@ -15,11 +15,23 @@
       <view class="tag">管理员审核</view>
     </view>
 
-    <button class="login-btn" hover-class="login-btn--hover" bindtap="getUserProfile">
+    <view class="agreement-section">
+      <view class="agreement-row" bindtap="toggleAgreement">
+        <icon class="agreement-checkbox {{agreedToPolicy ? 'checked' : ''}}" type="{{agreedToPolicy ? 'success' : 'circle'}}" size="18"></icon>
+        <text class="agreement-text">我已阅读并同意</text>
+        <text class="agreement-link" catchtap="showUserAgreement">《用户服务协议》</text>
+        <text class="agreement-text">和</text>
+        <text class="agreement-link" catchtap="showPrivacyPolicy">《隐私政策》</text>
+      </view>
+    </view>
+
+    <button class="login-btn {{!agreedToPolicy ? 'disabled' : ''}}" hover-class="login-btn--hover" bindtap="getUserProfile" disabled="{{!agreedToPolicy}}">
       微信一键登录
     </button>
-
-    <view class="note">登录即代表同意《用户协议》和《隐私政策》</view>
+    
+    <view class="skip-section">
+      <text class="skip-btn" bindtap="skipLogin">跳过登录，先看看</text>
+    </view>
   </view>
   <view class="card-glow"></view>
 </view> 

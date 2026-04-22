@@ -3,10 +3,15 @@
   <!-- 头部操作栏 -->
   <view class="header-actions">
     <view class="title">社团管理</view>
-    <button class="create-btn" bindtap="goToCreateClub" wx:if="{{userRole === 'superAdmin'}}">
-      <text class="plus-icon">+</text>
-      <text>创建社团</text>
-    </button>
+    <view class="header-btns">
+      <button class="image-manage-btn" bindtap="goToImageManage">
+        <text>图片管理</text>
+      </button>
+      <button class="create-btn" bindtap="goToCreateClub" wx:if="{{userRole === 'superAdmin'}}">
+        <text class="plus-icon">+</text>
+        <text>创建社团</text>
+      </button>
+    </view>
   </view>
 
   <!-- 搜索和筛选 -->
@@ -32,7 +37,7 @@
     <view class="club-card" wx:for="{{filteredClubs}}" wx:key="_id">
       <!-- 社团基本信息 -->
       <view class="club-header">
-        <image class="club-logo" src="{{item.logo || defaultLogo}}" mode="aspectFill"></image>
+        <image class="club-logo" src="{{item.displayLogo || defaultLogo}}" mode="aspectFill" binderror="onLogoError" data-club-id="{{item._id}}"></image>
         <view class="club-info">
           <view class="club-name">{{item.name}}</view>
           <view class="club-desc">{{item.description}}</view>
@@ -66,7 +71,7 @@
           查看申请
         </button>
         <button class="action-btn secondary" bindtap="editClub" data-club-id="{{item._id}}" 
-                wx:if="{{userRole === 'superAdmin' || item.adminOpenid === userOpenid}}">
+                wx:if="{{item.canEdit}}">
           编辑
         </button>
         <button class="action-btn {{item.status === 'active' ? 'danger' : 'primary'}}" 

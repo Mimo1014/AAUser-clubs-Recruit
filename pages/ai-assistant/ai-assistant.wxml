@@ -1,0 +1,58 @@
+<view class="assistant-page">
+  <!-- 欢迎卡片：仅初始状态显示 -->
+  <view class="welcome-card" wx:if="{{messages.length <= 1}}">
+    <text class="welcome-title">你好，我是团团助手 👋</text>
+    <text class="welcome-desc">可以问我社团信息、报名流程、申请进度等问题。</text>
+    <view class="tips">
+      <text class="tip-item">• 有哪些热门社团？</text>
+      <text class="tip-item">• 报名社员需要准备什么？</text>
+      <text class="tip-item">• 我的申请进度怎么样？</text>
+    </view>
+  </view>
+
+  <!-- 消息列表 -->
+  <scroll-view
+    class="chat-scroll"
+    scroll-y="true"
+    scroll-with-animation="true"
+    scroll-into-view="{{scrollIntoView}}"
+  >
+    <view class="message-list">
+      <view wx:for="{{messages}}" wx:key="id" id="msg-{{item.id}}" class="message-row {{item.role === 'user' ? 'user-row' : 'assistant-row'}}">
+        <view class="message-bubble {{item.role === 'user' ? 'user-bubble' : 'assistant-bubble'}}">
+          <text class="message-text">{{item.content}}</text>
+          <text class="message-time">{{item.timeText}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{isThinking}}" class="message-row assistant-row">
+        <view class="message-bubble assistant-bubble thinking">
+          <view class="thinking-dots">
+            <text class="dot">●</text>
+            <text class="dot">●</text>
+            <text class="dot">●</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部输入栏 -->
+  <view class="input-bar">
+    <input
+      class="chat-input"
+      placeholder="输入你想问的问题..."
+      placeholder-class="input-placeholder"
+      value="{{inputText}}"
+      bindinput="onInputChange"
+      confirm-type="send"
+      bindconfirm="sendMessage"
+      maxlength="500"
+      cursor-spacing="20"
+    />
+    <view class="action-btns">
+      <button class="clear-btn" bindtap="clearChat" disabled="{{isThinking}}">清空</button>
+      <button class="send-btn {{isThinking || !inputText ? 'disabled' : ''}}" bindtap="sendMessage" disabled="{{isThinking || !inputText}}">发送</button>
+    </view>
+  </view>
+</view>

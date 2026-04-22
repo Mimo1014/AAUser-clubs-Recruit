@@ -2,6 +2,35 @@
 const app = getApp()
 const { getTempFileURL, previewImage, getImagePath } = require('../../../utils/imageManager')
 
+// 全局照片URL缓存，避免频繁调用getTempFileURL导致-405015错误
+const photoUrlCache = new Map()
+
+// 清理过期缓存的辅助函数
+function cachePhotoUrl(fileID, tempFileURL) {
+  photoUrlCache.set(fileID, {
+    url: tempFileURL,
+    timestamp: Date.now()
+  })
+  
+  // 1小时50分钟后自动清除（云存储临时链接有效期2小时，提前清除避免使用过期链接）
+  setTimeout(() => {
+    photoUrlCache.delete(fileID)
+  }, 6600000) // 110分钟
+}
+
+function getCachedPhotoUrl(fileID) {
+  const cached = photoUrlCache.get(fileID)
+  if (!cached) return null
+  
+  // 检查是否过期（超过1小时50分钟）
+  if (Date.now() - cached.timestamp > 6600000) {
+    photoUrlCache.delete(fileID)
+    return null
+  }
+  
+  return cached.url
+}
+
 Page({
   data: {
     // 用户信息
@@ -18,9 +47,23 @@ Page({
 
     // 申请列表
     applications: [],
+    allApplications: [], // 存储所有未过滤的申请数据
     loading: false,
     hasMore: true,
     pageSize: 20,
+    
+    // 分页相关
+    currentPage: 1, // 当前页码
+    totalCount: 0, // 总记录数
+    totalPages: 0, // 总页数
+    
+    // 搜索相关
+    searchKeyword: '',
+    filteredCount: 0,
+    
+    // 滚动位置保持
+    scrollTop: 0,
+    preserveScrollPosition: false,
     
     // 筛选选项
     statusOptions: [
@@ -30,7 +73,7 @@ Page({
       { value: 'rejected', label: '已拒绝' },
       { value: 'interview', label: '面试中' }
     ],
-    statusIndex: 1, // 默认显示待审核
+    statusIndex: 1, // 默认显示待审核状态
 
     typeOptions: [
       { value: '', label: '全部类型' },
@@ -42,17 +85,21 @@ Page({
     clubOptions: [{ _id: '', name: '全部社团' }],
     clubIndex: 0,
 
-    // 选择状态
-    selectedApps: [],
-    selectedMap: {},
-    isAllSelected: false,
+    departmentOptions: [{ value: '', label: '全部部门' }],
+    departmentIndex: 0,
 
     // 弹窗状态
     showDetailModal: false,
     showInterviewModal: false,
     showApproveModal: false,
     showRejectModal: false,
+    showClubPickerModal: false, // 社团选择弹窗
+    showChangeDeptModal: false, // 修改部门弹窗
     currentApp: null,
+    
+    // 社团搜索
+    clubSearchKeyword: '',
+    filteredClubOptions: [],
 
     // 面试通知
     interviewDateTime: '',
@@ -67,6 +114,17 @@ Page({
     approveNote: '',
     rejectMessage: '',
     rejectNote: '',
+    
+    // 部门分配
+    departmentOptions: [],
+    selectedDepartmentIndex: 0,
+    selectedDepartmentId: '',
+    
+    // 修改部门
+    changeDeptOptions: [],
+    changeDeptIndex: 0,
+    changeDeptId: '',
+    changeDeptReason: '',
 
     // 图标
     emptyIcon: '',
@@ -90,6 +148,16 @@ Page({
     this.loadData()
   },
 
+  // 保存滚动位置
+  onPageScroll(e) {
+    // 只有在非刷新状态下才记录滚动位置
+    if (!this.data.preserveScrollPosition) {
+      this.setData({
+        scrollTop: e.scrollTop
+      })
+    }
+  },
+
   // 初始化用户信息
   async initUserInfo() {
     try {
@@ -105,12 +173,14 @@ Page({
 
       this.setData({ userRole })
 
-      // 如果是普通管理员，获取其管理的社团ID
+      // 如果是普通管理员，获取其管理的社团ID并加载部门列表
       if (userRole === 'admin') {
         const db = wx.cloud.database()
         const user = await db.collection('users').doc(openid).get()
         if (user.data && user.data.clubId) {
           this.setData({ userClubId: user.data.clubId })
+          // 加载该社团的部门列表
+          this.loadDepartmentOptions(user.data.clubId)
         } else {
           console.error('管理员未分配社团ID')
         }
@@ -168,17 +238,37 @@ Page({
     })
   },
 
-  // 加载社团选项
+  // 加载社团选项（修复：分批查询所有社团）
   async loadClubOptions() {
     try {
       const db = wx.cloud.database()
-      const clubs = await db.collection('clubs')
-        .field({ name: true, _id: true })
+      const MAX_LIMIT = 20 // 小程序端单次查询最大限制为20条
+      
+      // 先获取总数
+      const countRes = await db.collection('clubs')
         .where({ status: 'active' })
-        .get()
+        .count()
+      
+      const total = countRes.total
+      
+      // 分批获取所有社团
+      let allClubs = []
+      const batchTimes = Math.ceil(total / MAX_LIMIT)
+      
+      for (let i = 0; i < batchTimes; i++) {
+        const clubs = await db.collection('clubs')
+          .field({ name: true, _id: true })
+          .where({ status: 'active' })
+          .orderBy('name', 'asc')
+          .skip(i * MAX_LIMIT)
+          .limit(MAX_LIMIT)
+          .get()
+        
+        allClubs = allClubs.concat(clubs.data || [])
+      }
       
       const clubOptions = [{ _id: '', name: '全部社团' }]
-      clubs.data.forEach(club => {
+      allClubs.forEach(club => {
         clubOptions.push(club)
       })
 
@@ -188,9 +278,37 @@ Page({
     }
   },
 
+  // 加载部门选项（仅社团管理员）
+  async loadDepartmentOptions(clubId) {
+    try {
+      const db = wx.cloud.database()
+      const club = await db.collection('clubs').doc(clubId).field({
+        departments: true
+      }).get()
+
+      if (club.data && club.data.departments) {
+        const departmentOptions = [{ value: '', label: '全部部门' }]
+        club.data.departments.forEach(dept => {
+          departmentOptions.push({
+            value: dept.id || dept._id || dept.name,
+            label: dept.name
+          })
+        })
+        this.setData({ departmentOptions })
+      }
+    } catch (error) {
+      console.error('加载部门选项失败:', error)
+    }
+  },
+
   // 加载页面数据
-  async loadData() {
+  async loadData(preserveScroll = false) {
     this.setData({ loading: true })
+    
+    // 如果需要保持滚动位置，先记录当前位置
+    if (preserveScroll) {
+      this.setData({ preserveScrollPosition: true })
+    }
     
     try {
       // 并行加载社团选项和统计数据，但分别处理错误
@@ -223,43 +341,159 @@ Page({
       })
     } finally {
       this.setData({ loading: false })
+      
+      // 如果需要保持滚动位置，在数据加载完成后恢复
+      if (preserveScroll && this.data.scrollTop > 0) {
+        setTimeout(() => {
+          wx.pageScrollTo({
+            scrollTop: this.data.scrollTop,
+            duration: 0
+          })
+          this.setData({ preserveScrollPosition: false })
+        }, 100)
+      }
     }
   },
 
-  // 加载申请列表
-  async loadApplications(refresh = false) {
-    const { statusOptions, statusIndex, typeOptions, typeIndex, clubOptions, clubIndex, userRole, userClubId, applications, pageSize } = this.data
+  // 加载申请列表（优化：支持分页，避免一次性加载全部导致性能问题）
+  async loadApplications(refresh = false, page = null) {
+    const { statusOptions, statusIndex, typeOptions, typeIndex, clubOptions, clubIndex, departmentOptions, departmentIndex, userRole, userClubId, searchKeyword, currentPage, pageSize } = this.data
+    
+    // 确定要加载的页码
+    const targetPage = page !== null ? page : (refresh ? 1 : currentPage)
     
     if (refresh) {
-      this.setData({ applications: [], hasMore: true, selectedApps: [], selectedMap: {}, isAllSelected: false })
+      this.setData({ applications: [], currentPage: 1 })
     }
 
     try {
-      const result = await wx.cloud.callFunction({
-        name: 'application',
-        data: {
-          action: 'getApplicationsForReview',
-          status: statusOptions[statusIndex].value,
-          type: typeOptions[typeIndex].value,
-          clubId: userRole === 'superAdmin' ? clubOptions[clubIndex]._id : userClubId,
-          offset: refresh ? 0 : applications.length,
-          limit: pageSize
-        }
-      })
+      const targetClubId = userRole === 'superAdmin' ? (clubOptions[clubIndex] ? clubOptions[clubIndex]._id : '') : userClubId
+      
+      // ✅ 优化：只加载一页数据（20条），支持分页
+      const selectedStatus = statusOptions[statusIndex].value
+      const selectedType = typeOptions[typeIndex].value
+      const selectedDepartmentId = userRole === 'admin' && departmentOptions[departmentIndex] ? departmentOptions[departmentIndex].value : ''
+      
+      // 并行获取数据和总数
+      const [dataResult, countResult] = await Promise.all([
+        // 获取当前页数据
+        wx.cloud.callFunction({
+          name: 'application',
+          data: {
+            action: 'getApplicationsForReview',
+            status: selectedStatus,
+            type: selectedType,
+            clubId: targetClubId,
+            departmentId: selectedDepartmentId,
+            searchKeyword: searchKeyword || '',
+            offset: (targetPage - 1) * pageSize,
+            limit: pageSize
+          }
+        }),
+        // 获取总数
+        wx.cloud.callFunction({
+          name: 'application',
+          data: {
+            action: 'getApplicationsCount',
+            status: selectedStatus,
+            type: selectedType,
+            clubId: targetClubId,
+            departmentId: selectedDepartmentId,
+            searchKeyword: searchKeyword || ''
+          }
+        })
+      ])
 
-      if (result.result.success) {
-        const newApps = await this.formatApplications(result.result.data)
-        this.setData({
-          applications: refresh ? newApps : [...applications, ...newApps],
-          hasMore: newApps.length === pageSize
+      if (dataResult.result.success) {
+        const apps = dataResult.result.data || []
+        const total = countResult.result.success ? countResult.result.count : 0
+        const totalPages = Math.ceil(total / pageSize)
+        
+        // ✅ 优化：只格式化这20条数据（包括批量获取照片）
+        const formattedApps = await this.formatApplications(apps)
+        
+        this.setData({ 
+          applications: formattedApps,
+          currentPage: targetPage,
+          totalCount: total,
+          totalPages: totalPages,
+          hasMore: targetPage < totalPages
         })
       } else {
-        console.error('云函数返回错误:', result.result.error)
+        console.error('云函数返回错误:', dataResult.result.error)
+        this.setData({ 
+          applications: [], 
+          currentPage: 1,
+          totalCount: 0,
+          totalPages: 0,
+          hasMore: false 
+        })
       }
+      
     } catch (error) {
       console.error('加载申请列表失败:', error)
       throw error
     }
+  },
+
+  // 应用筛选条件（与学生信息页面保持一致）
+  applyFilters() {
+    const { allApplications, statusOptions, statusIndex, typeOptions, typeIndex, departmentOptions, departmentIndex, userRole, searchKeyword } = this.data
+    
+    let filteredApps = [...allApplications]
+    
+    // 状态筛选
+    const selectedStatus = statusOptions[statusIndex].value
+    if (selectedStatus) {
+      filteredApps = filteredApps.filter(app => app.status === selectedStatus)
+    }
+    
+    // 类型筛选
+    const selectedType = typeOptions[typeIndex].value
+    if (selectedType) {
+      filteredApps = filteredApps.filter(app => app.type === selectedType)
+    }
+    
+    // 部门筛选（仅社团管理员可见）
+    if (userRole === 'admin') {
+      const selectedDepartmentId = departmentOptions[departmentIndex] ? departmentOptions[departmentIndex].value : ''
+      if (selectedDepartmentId) {
+        filteredApps = filteredApps.filter(app => {
+          // 对于社员申请，不进行部门筛选（因为他们没有固定部门）
+          if (app.type === 'member') {
+            return true
+          }
+          // 对于干事申请，根据申请的部门或分配的部门进行筛选
+          return app.primaryDepartmentId === selectedDepartmentId || 
+                 app.secondaryDepartmentId === selectedDepartmentId ||
+                 app.assignedDepartmentId === selectedDepartmentId
+        })
+      }
+    }
+    
+    // 搜索筛选
+    if (searchKeyword) {
+      const keyword = searchKeyword.toLowerCase()
+      filteredApps = filteredApps.filter(app => {
+        return (app.realName && app.realName.toLowerCase().includes(keyword)) ||
+               (app.phone && app.phone.includes(keyword)) ||
+               (app.studentId && app.studentId.includes(keyword))
+      })
+    }
+    
+    // 计算统计数据
+    const stats = {
+      total: filteredApps.length,
+      pending: filteredApps.filter(app => app.status === 'pending').length,
+      approved: filteredApps.filter(app => app.status === 'approved').length,
+      rejected: filteredApps.filter(app => app.status === 'rejected').length
+    }
+    
+    this.setData({
+      applications: filteredApps,
+      filteredCount: searchKeyword ? filteredApps.length : 0,
+      stats: stats
+    })
   },
 
   // 格式化申请数据
@@ -274,13 +508,110 @@ Page({
     const clubIds = [...new Set(apps.map(app => app.clubId))]
     const clubMap = await this.getClubMap(clubIds)
 
+    // ✅ 优化：批量获取照片URL，避免频繁调用getTempFileURL导致-405015错误
+    // 第1步：收集需要获取的照片（排除已缓存的）
+    const needFetchPhotos = []
+    apps.forEach(app => {
+      if (app.personalPhoto && !getCachedPhotoUrl(app.personalPhoto)) {
+        needFetchPhotos.push(app.personalPhoto)
+      }
+    })
+    
+    // 第2步：批量获取未缓存的照片URL
+    // ⚠️ 重要：微信云存储getTempFileURL一次最多50个文件，需要分批处理
+    if (needFetchPhotos.length > 0) {
+      try {
+        const batchSize = 50 // 微信云存储单次最多50个
+        const batches = []
+        
+        // 分批处理
+        for (let i = 0; i < needFetchPhotos.length; i += batchSize) {
+          batches.push(needFetchPhotos.slice(i, i + batchSize))
+        }
+        
+        // 逐批获取
+        for (let i = 0; i < batches.length; i++) {
+          const batch = batches[i]
+          
+          const result = await wx.cloud.getTempFileURL({
+            fileList: batch
+          })
+          
+          // 存入缓存
+          result.fileList.forEach(item => {
+            if (item.tempFileURL) {
+              cachePhotoUrl(item.fileID, item.tempFileURL)
+            }
+          })
+        }
+      } catch (error) {
+        console.warn('批量获取照片失败:', error)
+      }
+    }
+
     return Promise.all(apps.map(async app => {
       const userInfo = userMap[app._openid] || {}
       const clubInfo = clubMap[app.clubId] || {}
       
-      // 获取部门名称
-             const department = (clubInfo && clubInfo.departments) ? clubInfo.departments.find(d => d._id === app.departmentId) : null
-       const departmentName = (department && department.name) || '未知部门'
+      // 获取部门名称（兼容新旧ID字段和legacy格式）
+      let departmentName = '未知部门'
+      let secondaryDepartmentName = '' // 第二志愿部门名称
+      let assignedDepartmentName = '' // 最终分配的部门名称
+      
+      if (clubInfo && clubInfo.departments) {
+        const departments = clubInfo.departments
+        
+        // 获取申请的部门名称（第一志愿）
+        let targetDeptId = app.primaryDepartmentId || app.departmentId
+        
+        if (targetDeptId) {
+          let department = null
+          
+          // 处理 dept_legacy_X 格式的ID
+          if (targetDeptId.startsWith('dept_legacy_')) {
+            const match = targetDeptId.match(/dept_legacy_(\d+)_/)
+            if (match) {
+              const index = parseInt(match[1])
+              if (departments[index]) {
+                department = departments[index]
+              }
+            }
+          } else {
+            // 正常ID匹配
+            department = departments.find(d => 
+              d.id === targetDeptId || 
+              d._id === targetDeptId ||
+              d.name === targetDeptId
+            )
+          }
+          
+          if (department) {
+            departmentName = department.name
+          }
+        }
+        
+        // 获取第二志愿部门名称
+        if (app.secondaryDepartmentId) {
+          const secondDept = departments.find(d => 
+            d.id === app.secondaryDepartmentId || 
+            d._id === app.secondaryDepartmentId
+          )
+          if (secondDept) {
+            secondaryDepartmentName = secondDept.name
+          }
+        }
+        
+        // 获取分配的部门名称（通过后才有）
+        if (app.assignedDepartmentId) {
+          const assignedDept = departments.find(d => 
+            d.id === app.assignedDepartmentId || 
+            d._id === app.assignedDepartmentId
+          )
+          if (assignedDept) {
+            assignedDepartmentName = assignedDept.name
+          }
+        }
+      }
 
       // 格式化时间
       const createTime = new Date(app.createTime)
@@ -297,15 +628,8 @@ Page({
 
       const displayStatusText = statusTextMap[app.status] || app.status
 
-      // 获取个人照片临时链接
-      let personalPhoto = ''
-      if (app.personalPhoto) {
-        try {
-          personalPhoto = await getTempFileURL(app.personalPhoto)
-        } catch (error) {
-          console.error('获取照片失败:', error)
-        }
-      }
+      // ✅ 优化：从缓存获取照片URL，不再每条申请都调用getTempFileURL
+      const personalPhoto = getCachedPhotoUrl(app.personalPhoto) || ''
 
       const normalizedExpected = app.expectedGains || app.expectedGain || ''
       return {
@@ -313,16 +637,30 @@ Page({
         userInfo,
         clubInfo,
         departmentName,
+        secondaryDepartmentName, // 第二志愿部门名称
+        assignedDepartmentName, // 最终分配的部门名称
         createTimeText,
         statusText: displayStatusText,
         personalPhoto,
         // 兼容旧字段与补全用户快照
         expectedGains: normalizedExpected,
+        expectedGain: normalizedExpected,
         realName: app.realName || userInfo.realName || '',
         studentId: app.studentId || userInfo.studentId || '',
         phone: app.phone || userInfo.phone || '',
         major: app.major || userInfo.major || '',
-        grade: app.grade || userInfo.grade || ''
+        grade: app.grade || userInfo.grade || '',
+        // 新增字段确保传递
+        gender: app.gender || userInfo.gender || '',
+        politicalStatus: app.politicalStatus || userInfo.politicalStatus || '',
+        college: app.college || userInfo.college || '',
+        lifeExperience: app.lifeExperience || '',
+        selfIntroduction: app.selfIntroduction || '',
+        specialSkills: app.specialSkills || '',
+        obeyAdjustment: app.obeyAdjustment,
+        primaryDepartmentId: app.primaryDepartmentId,
+        secondaryDepartmentId: app.secondaryDepartmentId,
+        assignedDepartmentId: app.assignedDepartmentId
       }
     }))
   },
@@ -515,20 +853,82 @@ Page({
   // 状态筛选改变
   onStatusChange(e) {
     const statusIndex = parseInt(e.detail.value)
-    this.setData({ statusIndex })
-    this.clearCache() // 清除缓存确保数据一致性
-    this.loadApplications(true)
+    this.setData({ statusIndex }, () => {
+      // ✅ 优化：重新加载数据，在云函数端筛选
+      this.loadApplications(true)
+    })
   },
 
   // 类型筛选改变
   onTypeChange(e) {
     const typeIndex = parseInt(e.detail.value)
-    this.setData({ typeIndex })
+    this.setData({ typeIndex }, () => {
+      // ✅ 优化：重新加载数据，在云函数端筛选
+      this.loadApplications(true)
+    })
+  },
+
+  // 部门筛选变化
+  onDepartmentFilterChange(e) {
+    const departmentIndex = parseInt(e.detail.value)
+    this.setData({ departmentIndex }, () => {
+      // ✅ 优化：重新加载数据，在云函数端筛选
+      this.loadApplications(true)
+    })
+  },
+
+  // 显示社团选择弹窗
+  showClubPicker() {
+    this.setData({ 
+      showClubPickerModal: true,
+      clubSearchKeyword: '',
+      filteredClubOptions: this.data.clubOptions
+    })
+  },
+
+  // 隐藏社团选择弹窗
+  hideClubPicker() {
+    this.setData({ 
+      showClubPickerModal: false,
+      clubSearchKeyword: ''
+    })
+  },
+
+  // 社团搜索输入
+  onClubSearchInput(e) {
+    const keyword = e.detail.value.toLowerCase().trim()
+    this.setData({ clubSearchKeyword: keyword })
+    
+    if (!keyword) {
+      this.setData({ filteredClubOptions: this.data.clubOptions })
+      return
+    }
+    
+    const filtered = this.data.clubOptions.filter(club => 
+      club.name.toLowerCase().includes(keyword)
+    )
+    
+    this.setData({ filteredClubOptions: filtered })
+  },
+
+  // 选择社团
+  selectClub(e) {
+    const clubIndex = e.currentTarget.dataset.index
+    const actualIndex = this.data.clubOptions.findIndex(
+      club => club._id === this.data.filteredClubOptions[clubIndex]._id
+    )
+    
+    this.setData({ 
+      clubIndex: actualIndex,
+      showClubPickerModal: false,
+      clubSearchKeyword: ''
+    })
+    
     this.clearCache() // 清除缓存确保数据一致性
     this.loadApplications(true)
   },
 
-  // 社团筛选改变
+  // 社团筛选改变（保留用于其他地方可能的调用）
   onClubChange(e) {
     const clubIndex = parseInt(e.detail.value)
     this.setData({ clubIndex })
@@ -536,94 +936,10 @@ Page({
     this.loadApplications(true)
   },
 
-  // 选择操作
-  onSelectAllChange(e) {
-    const { applications } = this.data
-    const isAllSelected = e.detail.value.includes('all')
-    const selectedApps = isAllSelected ? applications.map(app => String(app._id)) : []
-    this.setData({ isAllSelected, selectedApps })
-  },
 
-  // 勾选单条
-  onToggleItem(e) {
-    const id = String(e.currentTarget.dataset.id)
-    const selectedMap = { ...(this.data.selectedMap || {}) }
-    selectedMap[id] = !selectedMap[id]
 
-    const selectedApps = Object.keys(selectedMap).filter(k => selectedMap[k])
-    const isAllSelected = selectedApps.length > 0 && selectedApps.length === this.data.applications.length
-    this.setData({ selectedMap, selectedApps, isAllSelected })
-  },
 
-  // 全选/取消全选
-  onToggleSelectAll() {
-    const { applications, isAllSelected } = this.data
-    if (isAllSelected) {
-      this.setData({ selectedMap: {}, selectedApps: [], isAllSelected: false })
-    } else {
-      const selectedMap = {}
-      applications.forEach(a => { selectedMap[String(a._id)] = true })
-      const selectedApps = applications.map(a => String(a._id))
-      this.setData({ selectedMap, selectedApps, isAllSelected: true })
-    }
-  },
 
-  clearSelection() {
-    this.setData({ selectedApps: [], selectedMap: {}, isAllSelected: false })
-  },
-
-  // 批量操作
-  batchApprove() {
-    this.batchReview('approved', '批量通过')
-  },
-
-  batchReject() {
-    this.batchReview('rejected', '批量拒绝')
-  },
-
-  async batchReview(status, title) {
-    const { selectedApps } = this.data
-    
-    if (selectedApps.length === 0) {
-      wx.showToast({ title: '请先选择申请', icon: 'none' })
-      return
-    }
-
-    wx.showModal({
-      title: title,
-      content: `确定要${title}选中的 ${selectedApps.length} 个申请吗？\n\n将使用系统默认消息通知申请人。`,
-      success: async (res) => {
-        if (res.confirm) {
-          try {
-            wx.showLoading({ title: '处理中...' })
-            
-            await Promise.all(selectedApps.map(appId => 
-              wx.cloud.callFunction({
-                name: 'application',
-                data: {
-                  action: 'review',
-                  applicationId: appId,
-                  status: status,
-                  reviewNote: `批量${status === 'approved' ? '通过' : '拒绝'}`,
-                  customMessage: '' // 空字符串将使用默认消息
-                }
-              })
-            ))
-
-            wx.hideLoading()
-            wx.showToast({ title: `${title}成功`, icon: 'success' })
-            this.clearSelection()
-            this.loadData()
-            
-          } catch (error) {
-            wx.hideLoading()
-            console.error('批量操作失败:', error)
-            wx.showToast({ title: '操作失败', icon: 'none' })
-          }
-        }
-      }
-    })
-  },
 
   // 快速操作
   quickApprove(e) {
@@ -642,6 +958,53 @@ Page({
     if (app) {
       this.setData({ currentApp: app })
       this.showRejectModal({ currentTarget: { dataset: { appId } } })
+    }
+  },
+
+  // 删除申请
+  deleteApplication(e) {
+    const appId = e.currentTarget.dataset.appId
+    const userName = e.currentTarget.dataset.userName
+    
+    wx.showModal({
+      title: '确认删除',
+      content: `确定要删除 ${userName} 的申请吗？此操作不可撤销。`,
+      confirmText: '删除',
+      confirmColor: '#ff4757',
+      success: (res) => {
+        if (res.confirm) {
+          this.doDeleteApplication(appId)
+        }
+      }
+    })
+  },
+
+  async doDeleteApplication(appId) {
+    wx.showLoading({ title: '删除中...' })
+    
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'application',
+        data: {
+          action: 'deleteApplication',
+          applicationId: appId
+        }
+      })
+      
+      wx.hideLoading()
+      
+      if (result.result.success) {
+        wx.showToast({ title: '删除成功', icon: 'success' })
+        
+        // 刷新列表和统计，保持滚动位置
+        this.loadData(true)
+      } else {
+        wx.showToast({ title: result.result.message || '删除失败', icon: 'none' })
+      }
+    } catch (error) {
+      wx.hideLoading()
+      console.error('删除申请失败:', error)
+      wx.showToast({ title: '删除失败', icon: 'none' })
     }
   },
 
@@ -668,13 +1031,51 @@ Page({
   // 详情弹窗中的审核操作
   showApproveModal(e) {
     const appId = e.currentTarget.dataset.appId
+    const app = this.data.currentApp
+    
     // 设置默认通过消息
-    const defaultMessage = `恭喜您！经过审核，您的${this.data.currentApp.type === 'member' ? '社员' : '干事'}申请已通过。欢迎加入${this.data.currentApp.clubInfo.name}！`
+    const defaultMessage = `恭喜您！经过审核，您的${app.type === 'member' ? '社员' : '干事'}申请已通过。欢迎加入${app.clubInfo.name}！`
+    
+    // 获取社团的所有部门（确保总是有数据）
+    let departments = app.clubInfo?.departments || []
+    
+    // 如果社团没有部门列表，使用默认部门
+    if (departments.length === 0) {
+      departments = [{ id: 'default', name: '社员' }]
+    }
+    
+    // 确定默认选择的部门
+    let defaultDeptId = ''
+    let defaultDeptIndex = 0
+    
+    if (app.type === 'officer') {
+      // 干事申请：根据当前审核阶段确定默认部门
+      const stage = app.currentStage || 'first'
+      defaultDeptId = stage === 'first' ? app.primaryDepartmentId : app.secondaryDepartmentId
+    } else {
+      // 社员申请：使用第一个部门（通常是"社员"）
+      defaultDeptId = departments.length > 0 ? (departments[0].id || departments[0]._id) : ''
+    }
+    
+    // 查找默认部门的索引
+    if (defaultDeptId) {
+      const index = departments.findIndex(d => 
+        d.id === defaultDeptId || 
+        d._id === defaultDeptId ||
+        d.departmentId === defaultDeptId
+      )
+      if (index >= 0) {
+        defaultDeptIndex = index
+      }
+    }
     
     this.setData({
       showApproveModal: true,
       approveMessage: defaultMessage,
-      approveNote: ''
+      approveNote: '',
+      departmentOptions: departments,
+      selectedDepartmentIndex: defaultDeptIndex,
+      selectedDepartmentId: defaultDeptId
     })
   },
 
@@ -722,13 +1123,30 @@ Page({
   onRejectNoteInput(e) {
     this.setData({ rejectNote: e.detail.value })
   },
+  
+  // 部门选择改变
+  onDepartmentChange(e) {
+    const index = parseInt(e.detail.value)
+    const departments = this.data.departmentOptions
+    if (departments && departments[index]) {
+      this.setData({
+        selectedDepartmentIndex: index,
+        selectedDepartmentId: departments[index].id || departments[index]._id
+      })
+    }
+  },
 
   // 确认通过申请
   async confirmApprove() {
-    const { currentApp, approveMessage, approveNote } = this.data
+    const { currentApp, approveMessage, approveNote, selectedDepartmentId } = this.data
     
     if (!approveMessage.trim()) {
       wx.showToast({ title: '请输入通过原因', icon: 'none' })
+      return
+    }
+    
+    if (!selectedDepartmentId) {
+      wx.showToast({ title: '请选择分配部门', icon: 'none' })
       return
     }
 
@@ -742,7 +1160,8 @@ Page({
           applicationId: currentApp._id,
           status: 'approved',
           reviewNote: approveNote.trim(),
-          customMessage: approveMessage.trim()
+          customMessage: approveMessage.trim(),
+          assignedDepartmentId: selectedDepartmentId
         }
       })
 
@@ -752,7 +1171,7 @@ Page({
         wx.showToast({ title: '操作成功', icon: 'success' })
         this.hideApproveModal()
         this.hideDetailModal()
-        this.loadData()
+        this.loadData(true) // 保持滚动位置
       } else {
         throw new Error(result.result.error)
       }
@@ -792,7 +1211,7 @@ Page({
         wx.showToast({ title: '操作成功', icon: 'success' })
         this.hideRejectModal()
         this.hideDetailModal()
-        this.loadData()
+        this.loadData(true) // 保持滚动位置
       } else {
         throw new Error(result.result.error)
       }
@@ -890,7 +1309,7 @@ Page({
         wx.showToast({ title: '面试通知发送成功', icon: 'success' })
         this.hideInterviewModal()
         this.hideDetailModal()
-        this.loadData()
+        this.loadData(true) // 保持滚动位置
       } else {
         throw new Error(result.result.error)
       }
@@ -907,15 +1326,245 @@ Page({
     previewImage(url)
   },
 
-  // 加载更多
+  // 加载更多（已废弃：现在一次性加载所有数据）
   loadMore() {
-    this.loadApplications(false)
+    // 使用分页器代替加载更多
+  },
+
+  // 搜索输入
+  onSearchInput(e) {
+    const keyword = e.detail.value
+    this.setData({ searchKeyword: keyword })
+    
+    // 实时搜索（防抖处理）
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer)
+    }
+    
+    this.searchTimer = setTimeout(() => {
+      // ✅ 优化：重新加载数据，在云函数端搜索
+      this.loadApplications(true)
+    }, 500)
+  },
+
+  // 搜索确认
+  onSearchConfirm(e) {
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer)
+    }
+    // ✅ 优化：重新加载数据，在云函数端搜索
+    this.loadApplications(true)
+  },
+
+  // 清除搜索
+  clearSearch() {
+    this.setData({ searchKeyword: '' }, () => {
+      // ✅ 优化：重新加载数据
+      this.loadApplications(true)
+    })
+  },
+
+  // 应用搜索过滤（保留用于其他地方可能的调用）
+  applySearchFilter() {
+    const { allApplications, searchKeyword } = this.data
+    
+    if (!searchKeyword.trim()) {
+      // 没有搜索关键词，显示所有数据
+      this.setData({ 
+        applications: allApplications,
+        filteredCount: allApplications.length
+      })
+      return
+    }
+
+    // 执行搜索过滤
+    const keyword = searchKeyword.toLowerCase().trim()
+    const filteredApps = allApplications.filter(app => {
+      const realName = (app.realName || '').toLowerCase()
+      const studentId = (app.studentId || '').toLowerCase()
+      const phone = (app.phone || '').toLowerCase()
+      const nickName = (app.userInfo?.nickName || '').toLowerCase()
+      
+      return realName.includes(keyword) || 
+             studentId.includes(keyword) || 
+             phone.includes(keyword) ||
+             nickName.includes(keyword)
+    })
+
+    this.setData({ 
+      applications: filteredApps,
+      filteredCount: filteredApps.length
+    })
+  },
+
+  // ===== 分页控制方法 =====
+  
+  // 上一页
+  prevPage() {
+    const { currentPage } = this.data
+    if (currentPage > 1) {
+      this.loadApplications(false, currentPage - 1)
+    }
+  },
+
+  // 下一页
+  nextPage() {
+    const { currentPage, totalPages } = this.data
+    if (currentPage < totalPages) {
+      this.loadApplications(false, currentPage + 1)
+    }
+  },
+
+  // 跳转到指定页
+  goToPage(e) {
+    const page = parseInt(e.currentTarget.dataset.page)
+    const { currentPage } = this.data
+    if (page !== currentPage && page >= 1 && page <= this.data.totalPages) {
+      this.loadApplications(false, page)
+    }
+  },
+
+  // 首页
+  goToFirstPage() {
+    if (this.data.currentPage !== 1) {
+      this.loadApplications(false, 1)
+    }
+  },
+
+  // 末页
+  goToLastPage() {
+    const { currentPage, totalPages } = this.data
+    if (currentPage !== totalPages && totalPages > 0) {
+      this.loadApplications(false, totalPages)
+    }
   },
 
   // 下拉刷新
   onPullDownRefresh() {
-    this.loadData().then(() => {
+    // 下拉刷新时不保持滚动位置，用户希望回到顶部
+    this.loadData(false).then(() => {
       wx.stopPullDownRefresh()
     })
+  },
+
+  // ============ 修改部门功能 ============
+  
+  // 显示修改部门弹窗
+  showChangeDeptModal(e) {
+    const app = e.currentTarget.dataset.app
+    
+    // 获取社团的所有部门
+    const departments = app.clubInfo?.departments || []
+    
+    // 确定当前部门的索引
+    let currentDeptId = app.assignedDepartmentId || app.primaryDepartmentId || app.departmentId
+    let currentDeptIndex = 0
+    
+    if (currentDeptId) {
+      const index = departments.findIndex(d => 
+        d.id === currentDeptId || 
+        d._id === currentDeptId || 
+        d.departmentId === currentDeptId ||
+        d.name === currentDeptId
+      )
+      if (index >= 0) {
+        currentDeptIndex = index
+        // 确保获取到正确的部门ID
+        const dept = departments[index]
+        currentDeptId = dept.id || dept._id || dept.departmentId || dept.name
+      }
+    }
+    
+    // 如果还没有ID，使用第一个部门
+    if (!currentDeptId && departments.length > 0) {
+      const dept = departments[0]
+      currentDeptId = dept.id || dept._id || dept.departmentId || dept.name
+    }
+    
+    this.setData({
+      currentApp: app,
+      showChangeDeptModal: true,
+      changeDeptOptions: departments,
+      changeDeptIndex: currentDeptIndex,
+      changeDeptId: currentDeptId,
+      changeDeptReason: ''
+    })
+  },
+  
+  // 隐藏修改部门弹窗
+  hideChangeDeptModal() {
+    this.setData({
+      showChangeDeptModal: false,
+      changeDeptOptions: [],
+      changeDeptIndex: 0,
+      changeDeptId: '',
+      changeDeptReason: ''
+    })
+  },
+  
+  // 部门选择变化
+  onChangeDeptChange(e) {
+    const index = parseInt(e.detail.value)
+    const departments = this.data.changeDeptOptions
+    if (departments && departments[index]) {
+      const dept = departments[index]
+      // 尝试多种可能的ID字段
+      const deptId = dept.id || dept._id || dept.departmentId || dept.name
+      
+      this.setData({
+        changeDeptIndex: index,
+        changeDeptId: deptId
+      })
+    }
+  },
+  
+  // 修改原因输入
+  onChangeDeptReasonInput(e) {
+    this.setData({ changeDeptReason: e.detail.value })
+  },
+  
+  // 确认修改部门
+  async confirmChangeDept() {
+    const { currentApp, changeDeptId, changeDeptReason } = this.data
+    
+    if (!changeDeptId) {
+      wx.showToast({ title: '请选择新部门', icon: 'none' })
+      return
+    }
+    
+    // 检查是否与当前部门相同
+    const currentDeptId = currentApp.assignedDepartmentId || currentApp.primaryDepartmentId
+    if (changeDeptId === currentDeptId) {
+      wx.showToast({ title: '新部门与当前部门相同', icon: 'none' })
+      return
+    }
+    
+    try {
+      wx.showLoading({ title: '修改中...' })
+      
+      const result = await wx.cloud.callFunction({
+        name: 'application',
+        data: {
+          action: 'changeDepartment',
+          applicationId: currentApp._id,
+          newDepartmentId: changeDeptId,
+          reason: changeDeptReason.trim()
+        }
+      })
+      
+      wx.hideLoading()
+      
+      if (result.result.success) {
+        wx.showToast({ title: '部门修改成功', icon: 'success' })
+        this.hideChangeDeptModal()
+        this.loadData(true) // 保持滚动位置刷新
+      } else {
+        throw new Error(result.result.error)
+      }
+    } catch (error) {
+      wx.hideLoading()
+      console.error('修改部门失败:', error)
+      wx.showToast({ title: error.message || '修改失败', icon: 'none' })
+    }
   }
 }) 

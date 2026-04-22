@@ -5,16 +5,19 @@ Page({
   data: {
     currentAvatar: '',
     previewAvatar: '',
-    nickname: ''
+    nickname: '',
+    fromLogin: false
   },
 
   onLoad(options) {
     const ui = app.globalData.userInfo || {}
+    const fromLogin = options && options.from === 'login'
     this.setData({
       currentAvatar: ui.avatarUrl || '',
-      nickname: ui.nickName || ''
+      nickname: ui.nickName || '',
+      fromLogin: fromLogin
     })
-    this.fromLogin = options && options.from === 'login'
+    this.fromLogin = fromLogin
   },
 
   onChooseAvatar(e) {
@@ -34,6 +37,26 @@ Page({
       return
     }
 
+    // 验证昵称
+    const nick = this.data.nickname && this.data.nickname.trim()
+    if (!nick) {
+      wx.showToast({ title: '请输入昵称', icon: 'none' })
+      return
+    }
+    
+    if (nick === '微信用户') {
+      wx.showToast({ title: '不能使用"微信用户"作为昵称', icon: 'none' })
+      return
+    }
+
+    // 如果是从登录页进入，额外验证昵称有效性
+    if (this.data.fromLogin) {
+      if (nick.length < 2) {
+        wx.showToast({ title: '昵称至少需要2个字符', icon: 'none' })
+        return
+      }
+    }
+
     wx.showLoading({ title: '保存中...' })
     try {
       let avatarUrl = this.data.currentAvatar
@@ -46,9 +69,8 @@ Page({
         avatarUrl = res.fileID
       }
 
-      const nick = this.data.nickname && this.data.nickname.trim()
       const data = {
-        nickName: nick || '微信用户',
+        nickName: nick,
         avatarUrl,
         updateTime: new Date()
       }

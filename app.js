@@ -9,33 +9,14 @@ App({
     } else {
       console.log('开始初始化云开发')
       wx.cloud.init({
-        env: 'mimo1314-0gp1aimk043b838e',
+        env: 'cloud1-9gs2u7mv269706b5',
         traceUser: true
       })
       console.log('云开发初始化完成')
     }
 
-    // 获取用户信息
-    this.getUserProfile()
-  },
-
-  // 获取用户信息
-  getUserProfile() {
-    const that = this
-    wx.getSetting({
-      success: res => {
-        if (res.authSetting['scope.userInfo']) {
-          wx.getUserInfo({
-            success: res => {
-              that.globalData.userInfo = res.userInfo
-              if (that.userInfoReadyCallback) {
-                that.userInfoReadyCallback(res)
-              }
-            }
-          })
-        }
-      }
-    })
+    // 不再启动时自动获取用户信息，改为游客模式优先
+    // 支持用户先浏览功能，需要时再引导登录
   },
 
   // 检查用户权限（优先按 _id = openid 查询）

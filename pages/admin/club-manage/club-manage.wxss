@@ -18,6 +18,12 @@
   z-index: 10;
 }
 
+.header-btns {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
 .title {
   font-size: 36rpx;
   font-weight: 600;
@@ -34,6 +40,18 @@
   padding: 16rpx 32rpx;
   font-size: 28rpx;
   box-shadow: 0 8rpx 20rpx rgba(74,144,226,0.25);
+}
+
+.image-manage-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef4ff;
+  color: #357ABD;
+  border: 1rpx solid #cfe0ff;
+  border-radius: 50rpx;
+  padding: 16rpx 28rpx;
+  font-size: 26rpx;
 }
 
 .plus-icon {

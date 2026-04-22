@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "创建社团",
-  "usingComponents": {}
+  "usingComponents": {},
+  "disableScroll": false,
+  "enablePullDownRefresh": false
 }

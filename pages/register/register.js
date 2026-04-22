@@ -16,13 +16,22 @@ Page({
       phone: '',
       major: '',
       grade: '',
+      politicalStatus: '', // 政治面貌
+      gender: '',          // 性别
+      college: '',         // 学院
       lifeExperience: '',
       expectedGain: '',
       selfIntroduction: '',
       specialSkills: ''
     },
-    gradeOptions: ['大一', '大二', '大三', '大四', '研一', '研二', '研三', '博一', '博二', '博三'],
+    gradeOptions: ['大一', '大二', '大三', '大四','研一','研二','研三'],
     gradeIndex: -1,
+    // 政治面貌选项
+    politicalOptions: ['群众', '共青团员', '民主党派', '无党派人士', '其他'],
+    politicalIndex: -1,
+    // 性别选项
+    genderOptions: ['男', '女'],
+    genderIndex: -1,
     submitting: false,
     // 图片资源
     cameraIcon: '',
@@ -33,7 +42,9 @@ Page({
     primaryDepartmentId: '',
     secondaryDepartmentId: '',
     primaryDepartmentName: '',
-    secondaryDepartmentName: ''
+    secondaryDepartmentName: '',
+    // 是否服从调剂
+    obeyAdjustment: null // null表示未选择，true表示服从，false表示不服从
   },
 
   onLoad(options) {
@@ -64,16 +75,35 @@ Page({
     }
   },
 
+  // 生成部门唯一ID
+  generateDepartmentId() {
+    return 'dept_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
+  },
+
+  // 确保部门有ID（兼容旧数据）
+  ensureDepartmentsHaveId(departments) {
+    return (departments || []).map((dept, index) => {
+      if (!dept.id) {
+        // 为旧数据生成ID，使用索引确保一致性
+        dept.id = `dept_legacy_${index}_${dept.name.replace(/[^a-zA-Z0-9]/g, '')}`
+      }
+      return dept
+    })
+  },
+
   // 加载社团和部门信息
   loadClubInfo(clubId, departmentId) {
     const db = wx.cloud.database()
     db.collection('clubs').doc(clubId).get()
       .then(res => {
         if (res.data) {
-          const names = (res.data.departments || []).map(d => d.name)
-          const department = departmentId ? (res.data.departments || []).find(dept => dept.id === departmentId) : null
+          // 确保所有部门都有ID
+          const departmentsWithId = this.ensureDepartmentsHaveId(res.data.departments)
+          const names = departmentsWithId.map(d => d.name)
+          const department = departmentId ? departmentsWithId.find(dept => dept.id === departmentId) : null
+          
           this.setData({
-            clubInfo: res.data,
+            clubInfo: {...res.data, departments: departmentsWithId},
             selectedDepartment: department || {},
             departmentNames: names
           })
@@ -93,11 +123,25 @@ Page({
         'formData.studentId': app.globalData.userInfo.studentId || '',
         'formData.phone': app.globalData.userInfo.phone || '',
         'formData.major': app.globalData.userInfo.major || '',
-        'formData.grade': app.globalData.userInfo.grade || ''
+        'formData.grade': app.globalData.userInfo.grade || '',
+        'formData.politicalStatus': app.globalData.userInfo.politicalStatus || '',
+        'formData.gender': app.globalData.userInfo.gender || '',
+        'formData.college': app.globalData.userInfo.college || ''
       })
+      // 设置年级索引
       if (app.globalData.userInfo.grade) {
         const gradeIndex = this.data.gradeOptions.indexOf(app.globalData.userInfo.grade)
         this.setData({ gradeIndex: gradeIndex >= 0 ? gradeIndex : -1 })
+      }
+      // 设置政治面貌索引
+      if (app.globalData.userInfo.politicalStatus) {
+        const politicalIndex = this.data.politicalOptions.indexOf(app.globalData.userInfo.politicalStatus)
+        this.setData({ politicalIndex: politicalIndex >= 0 ? politicalIndex : -1 })
+      }
+      // 设置性别索引
+      if (app.globalData.userInfo.gender) {
+        const genderIndex = this.data.genderOptions.indexOf(app.globalData.userInfo.gender)
+        this.setData({ genderIndex: genderIndex >= 0 ? genderIndex : -1 })
       }
     }
   },
@@ -113,8 +157,8 @@ Page({
     const dept = (this.data.clubInfo.departments || [])[idx]
     this.setData({ 
       primaryIndex: idx, 
-      primaryDepartmentId: dept && (dept.id || dept.name) || '',
-      primaryDepartmentName: dept ? (dept.name || dept.id || '') : ''
+      primaryDepartmentId: dept ? dept.id : '',
+      primaryDepartmentName: dept ? dept.name : ''
     })
   },
   onSecondaryChange(e){
@@ -122,9 +166,19 @@ Page({
     const dept = (this.data.clubInfo.departments || [])[idx]
     this.setData({ 
       secondaryIndex: idx, 
-      secondaryDepartmentId: dept && (dept.id || dept.name) || '',
-      secondaryDepartmentName: dept ? (dept.name || dept.id || '') : ''
+      secondaryDepartmentId: dept ? dept.id : '',
+      secondaryDepartmentName: dept ? dept.name : ''
     })
+  },
+
+  // 选择是否服从调剂
+  selectAdjustment(e) {
+    const value = e.currentTarget.dataset.value
+    console.log('选择调剂选项:', value, typeof value)
+    this.setData({ 
+      obeyAdjustment: value === 'true'
+    })
+    console.log('设置后的值:', this.data.obeyAdjustment)
   },
 
   // 上传照片
@@ -201,19 +255,38 @@ Page({
     this.setData({ gradeIndex: index, 'formData.grade': this.data.gradeOptions[index] })
   },
 
+  // 政治面貌选择
+  onPoliticalChange(e) {
+    const index = e.detail.value
+    this.setData({ politicalIndex: index, 'formData.politicalStatus': this.data.politicalOptions[index] })
+  },
+
+  // 性别选择
+  onGenderChange(e) {
+    const index = e.detail.value
+    this.setData({ genderIndex: index, 'formData.gender': this.data.genderOptions[index] })
+  },
+
   // 验证表单
   validateForm() {
-    const { formData, personalPhoto, applicationType, primaryDepartmentId } = this.data
-    if (!personalPhoto) { wx.showToast({ title: '请上传个人照片', icon: 'none' }); return false }
+    const { formData, personalPhoto, applicationType, primaryDepartmentId, obeyAdjustment } = this.data
+    // 个人照片改为非必填项
+    // if (!personalPhoto) { wx.showToast({ title: '请上传个人照片', icon: 'none' }); return false }
     if (!formData.realName.trim()) { wx.showToast({ title: '请填写真实姓名', icon: 'none' }); return false }
     if (!formData.studentId.trim()) { wx.showToast({ title: '请填写学号', icon: 'none' }); return false }
     if (!/^\d{8}$/.test(formData.studentId)) { wx.showToast({ title: '学号必须为8位数字', icon: 'none' }); return false }
     if (!formData.phone.trim() || !/^1[3-9]\d{9}$/.test(formData.phone)) { wx.showToast({ title: '请填写正确的手机号', icon: 'none' }); return false }
     if (!formData.major.trim()) { wx.showToast({ title: '请填写专业', icon: 'none' }); return false }
     if (!formData.grade) { wx.showToast({ title: '请选择年级', icon: 'none' }); return false }
-    if (!formData.lifeExperience.trim()) { wx.showToast({ title: '请填写生活经历', icon: 'none' }); return false }
-    if (!formData.expectedGain.trim()) { wx.showToast({ title: '请填写想要的收获', icon: 'none' }); return false }
+    if (!formData.politicalStatus) { wx.showToast({ title: '请选择政治面貌', icon: 'none' }); return false }
+    if (!formData.gender) { wx.showToast({ title: '请选择性别', icon: 'none' }); return false }
+    if (!formData.college.trim()) { wx.showToast({ title: '请填写学院', icon: 'none' }); return false }
+    if (!formData.lifeExperience.trim()) { wx.showToast({ title: '请填写个人简历', icon: 'none' }); return false }
+    if (!formData.selfIntroduction.trim()) { wx.showToast({ title: '请填写自我介绍及对社团的认识', icon: 'none' }); return false }
+    // 想要的收获改为选填项
+    // if (!formData.expectedGain.trim()) { wx.showToast({ title: '请填写想要的收获', icon: 'none' }); return false }
     if (applicationType === 'officer' && !primaryDepartmentId) { wx.showToast({ title: '请选择第一志愿部门', icon: 'none' }); return false }
+    if (applicationType === 'officer' && obeyAdjustment === null) { wx.showToast({ title: '请选择是否服从调剂', icon: 'none' }); return false }
     return true
   },
 
@@ -235,6 +308,9 @@ Page({
       phone: this.data.formData.phone.trim(),
       major: this.data.formData.major.trim(),
       grade: this.data.formData.grade,
+      politicalStatus: this.data.formData.politicalStatus,
+      gender: this.data.formData.gender,
+      college: this.data.formData.college.trim(),
       // 报名文本
       lifeExperience: this.data.formData.lifeExperience.trim(),
       expectedGains: this.data.formData.expectedGain.trim(),
@@ -242,7 +318,9 @@ Page({
       specialSkills: this.data.formData.specialSkills.trim(),
       // officer 志愿
       primaryDepartmentId: this.data.primaryDepartmentId || '',
-      secondaryDepartmentId: this.data.secondaryDepartmentId || ''
+      secondaryDepartmentId: this.data.secondaryDepartmentId || '',
+      // 是否服从调剂
+      obeyAdjustment: this.data.applicationType === 'officer' ? this.data.obeyAdjustment : null
     }
 
     wx.cloud.callFunction({
@@ -285,6 +363,9 @@ Page({
         phone: this.data.formData.phone,
         major: this.data.formData.major,
         grade: this.data.formData.grade,
+        politicalStatus: this.data.formData.politicalStatus,
+        gender: this.data.formData.gender,
+        college: this.data.formData.college,
         updateTime: new Date()
       }
     }).catch(err => { console.error('更新用户信息失败:', err) })

@@ -1,0 +1,139 @@
+/* pages/admin/club-image-manage/club-image-manage.wxss */
+.container {
+  min-height: 100vh;
+  background: #f6f8fb;
+  padding: 24rpx;
+}
+
+.panel {
+  background: #fff;
+  border-radius: 18rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.05);
+}
+
+.panel-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 20rpx;
+}
+
+.search-input {
+  height: 84rpx;
+  background: #f3f6fb;
+  border-radius: 14rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+}
+
+.club-list {
+  margin-top: 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  height: 520rpx;
+  box-sizing: border-box;
+}
+
+.club-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22rpx 24rpx;
+  background: #f8fafc;
+  border-radius: 14rpx;
+  border: 1rpx solid transparent;
+  margin-bottom: 16rpx;
+}
+
+.club-item.active {
+  background: #eef4ff;
+  border-color: #bfd6ff;
+}
+
+.club-name {
+  font-size: 28rpx;
+  color: #111827;
+  font-weight: 500;
+}
+
+.club-meta,
+.empty-tip,
+.selected-club-name {
+  font-size: 26rpx;
+  color: #6b7280;
+}
+
+.selected-club-name {
+  margin-bottom: 24rpx;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.image-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.image-card {
+  background: #f8fafc;
+  border-radius: 16rpx;
+  padding: 20rpx;
+}
+
+.image-title {
+  display: block;
+  margin-bottom: 14rpx;
+  font-size: 28rpx;
+  color: #374151;
+  font-weight: 500;
+}
+
+.preview-image {
+  width: 100%;
+  height: 240rpx;
+  border-radius: 14rpx;
+  background: #e5e7eb;
+}
+
+.preview-image.banner {
+  height: 300rpx;
+}
+
+.image-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.secondary-btn,
+.ghost-btn,
+.save-btn {
+  flex: 1;
+  height: 82rpx;
+  border-radius: 14rpx;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.secondary-btn {
+  background: #e8f1ff;
+  color: #2563eb;
+}
+
+.ghost-btn {
+  background: #fff;
+  color: #6b7280;
+  border: 1rpx solid #d1d5db;
+}
+
+.save-btn {
+  margin-top: 24rpx;
+  background: linear-gradient(135deg, #4A90E2, #357ABD);
+  color: #fff;
+}

@@ -4,6 +4,63 @@
   min-height: 100vh;
 }
 
+/* 游客模式 */
+.guest-mode {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+}
+
+.guest-card {
+  background: white;
+  border-radius: 20rpx;
+  padding: 60rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.08);
+  width: 100%;
+  max-width: 600rpx;
+}
+
+.guest-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 60rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.6;
+}
+
+.guest-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.guest-hint {
+  font-size: 28rpx;
+  color: #666;
+  text-align: center;
+  line-height: 1.6;
+  margin-bottom: 40rpx;
+}
+
+.login-btn {
+  background: linear-gradient(135deg, #4A90E2, #357ABD);
+  color: white;
+  border-radius: 50rpx;
+  padding: 24rpx 80rpx;
+  font-size: 30rpx;
+  border: none;
+}
+
+.login-btn::after {
+  border: none;
+}
+
 /* 用户信息头部 */
 .user-header {
   background: linear-gradient(135deg, #4A90E2, #357ABD);
@@ -211,6 +268,73 @@
   font-size: 24rpx;
   color: #333;
   flex: 1;
+}
+
+/* 录取信息高亮显示 */
+.assigned-info {
+  background: linear-gradient(135deg, rgba(40, 167, 69, 0.08), rgba(40, 167, 69, 0.02));
+  border: 2rpx solid rgba(40, 167, 69, 0.3);
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin-top: 15rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4rpx 12rpx rgba(40, 167, 69, 0.1);
+}
+
+.assigned-icon {
+  font-size: 48rpx;
+  margin-right: 20rpx;
+  animation: celebrateIcon 2s ease-in-out infinite;
+}
+
+@keyframes celebrateIcon {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.1) rotate(-10deg); }
+  75% { transform: scale(1.1) rotate(10deg); }
+}
+
+.assigned-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.assigned-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #28a745;
+  margin-bottom: 8rpx;
+}
+
+.assigned-dept {
+  font-size: 26rpx;
+  color: #155724;
+  font-weight: 500;
+}
+
+/* 志愿信息显示 */
+.preference-info {
+  background: rgba(74, 144, 226, 0.05);
+  padding: 15rpx 20rpx;
+  border-radius: 8rpx;
+  margin-top: 12rpx;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.preference-label {
+  font-size: 24rpx;
+  color: #4A90E2;
+  margin-right: 8rpx;
+}
+
+.preference-value {
+  font-size: 24rpx;
+  color: #333;
+  font-weight: 500;
+  margin-right: 10rpx;
 }
 
 /* 消息列表 */
