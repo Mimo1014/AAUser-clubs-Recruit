@@ -1,0 +1,142 @@
+<!--pages/test/stress-test.wxml-->
+<view class="container">
+  <view class="header">
+    <text class="title">小程序压力测试</text>
+    <text class="subtitle">模拟多用户并发访问</text>
+  </view>
+
+  <!-- 测试配置 -->
+  <view class="config-section">
+    <view class="section-title">测试配置</view>
+    
+    <view class="config-item">
+      <text class="label">并发用户数</text>
+      <input class="input" type="number" value="{{config.maxUsers}}" bindinput="onMaxUsersChange" placeholder="20" />
+    </view>
+    
+    <view class="config-item">
+      <text class="label">测试时长(秒)</text>
+      <input class="input" type="number" value="{{config.duration}}" bindinput="onDurationChange" placeholder="30" />
+    </view>
+    
+    <view class="config-item">
+      <text class="label">请求间隔(毫秒)</text>
+      <input class="input" type="number" value="{{config.interval}}" bindinput="onIntervalChange" placeholder="1000" />
+    </view>
+  </view>
+
+  <!-- 测试控制 -->
+  <view class="control-section">
+    <button wx:if="{{!testing}}" class="start-btn" bindtap="startStressTest">开始压力测试</button>
+    <button wx:else class="stop-btn" bindtap="stopTest">停止测试</button>
+    <button class="fix-btn" bindtap="fixDataIssues">修复数据问题</button>
+    <button class="optimize-btn" bindtap="checkQueryOptimization">检查查询优化</button>
+    <button class="clean-btn" bindtap="cleanTestData">清理测试数据</button>
+  </view>
+
+  <!-- 测试状态 -->
+  <view wx:if="{{testing}}" class="status-section">
+    <view class="loading">
+      <text class="loading-text">测试进行中...</text>
+      <text class="loading-desc">模拟 {{config.maxUsers}} 个用户并发访问</text>
+    </view>
+  </view>
+
+  <!-- 测试结果 -->
+  <view wx:if="{{results}}" class="results-section">
+    <view class="section-title">测试结果</view>
+    
+    <view class="result-grid">
+      <view class="result-item">
+        <text class="result-value">{{results.totalRequests}}</text>
+        <text class="result-label">总请求数</text>
+      </view>
+      
+      <view class="result-item success">
+        <text class="result-value">{{results.successRequests}}</text>
+        <text class="result-label">成功请求</text>
+      </view>
+      
+      <view class="result-item error">
+        <text class="result-value">{{results.failedRequests}}</text>
+        <text class="result-label">失败请求</text>
+      </view>
+      
+      <view class="result-item">
+        <text class="result-value">{{successRate}}%</text>
+        <text class="result-label">成功率</text>
+      </view>
+    </view>
+
+    <view class="performance-stats">
+      <view class="stat-item">
+        <text class="stat-label">平均响应时间</text>
+        <text class="stat-value">{{averageResponseTime}}ms</text>
+      </view>
+      
+      <view class="stat-item">
+        <text class="stat-label">最大响应时间</text>
+        <text class="stat-value">{{results.maxResponseTime}}ms</text>
+      </view>
+      
+      <view class="stat-item">
+        <text class="stat-label">最小响应时间</text>
+        <text class="stat-value">{{minResponseTime}}ms</text>
+      </view>
+      
+      <view class="stat-item" wx:if="{{results.requestsPerSecond}}">
+        <text class="stat-label">请求/秒</text>
+        <text class="stat-value">{{results.requestsPerSecond}}</text>
+      </view>
+      
+      <view class="stat-item" wx:if="{{results.duration}}">
+        <text class="stat-label">测试时长</text>
+        <text class="stat-value">{{results.duration}}秒</text>
+      </view>
+    </view>
+
+    <!-- 错误信息 -->
+    <view wx:if="{{results.errors.length > 0}}" class="errors-section">
+      <view class="section-title">错误信息</view>
+      <view class="error-list">
+        <view wx:for="{{results.errors}}" wx:key="index" class="error-item">
+          <text class="error-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 调试信息 -->
+  <view class="debug-section" wx:if="{{debugInfo}}">
+    <view class="section-title">调试信息</view>
+    <view class="debug-content">
+      <text class="debug-text">社团数量: {{debugInfo.clubsCount}}</text>
+      <text class="debug-text">申请数量: {{debugInfo.applicationsCount}}</text>
+      <text class="debug-text">缓存状态: {{debugInfo.cacheStatus}}</text>
+      <text class="debug-text">最后更新: {{debugInfo.lastUpdate}}</text>
+    </view>
+  </view>
+
+  <!-- 实时队列状态 -->
+  <view class="queue-section" wx:if="{{queueInfo}}">
+    <view class="section-title">实时队列状态</view>
+    <view class="queue-content">
+      <text class="queue-text">读操作: 等待{{queueInfo.read.waiting}} | 执行中{{queueInfo.read.running}}/{{queueInfo.read.maxConcurrent}}</text>
+      <text class="queue-text">写操作: 等待{{queueInfo.write.waiting}} | 执行中{{queueInfo.write.running}}/{{queueInfo.write.maxConcurrent}}</text>
+      <text class="queue-text">统计操作: 等待{{queueInfo.count.waiting}} | 执行中{{queueInfo.count.running}}/{{queueInfo.count.maxConcurrent}}</text>
+    </view>
+  </view>
+
+  <!-- 测试说明 -->
+  <view class="info-section">
+    <view class="section-title">说明</view>
+    <view class="info-list">
+      <text class="info-item">• 此工具模拟多个用户同时访问小程序各功能</text>
+      <text class="info-item">• 测试包括：登录、加载社团、申请记录、提交申请等</text>
+      <text class="info-item">• 建议在非业务高峰期进行测试</text>
+      <text class="info-item">• 测试后及时清理测试数据</text>
+      <text class="info-item">• 如发现性能问题，请及时优化代码或升级云开发套餐</text>
+      <text class="info-item">• "修复数据问题"按钮可以解决联系方式和时间显示问题</text>
+    </view>
+  </view>
+</view> 

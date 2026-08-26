@@ -1,0 +1,88 @@
+<!--club-detail.wxml-->
+<view class="container">
+  <!-- 社团头部信息 -->
+  <view class="club-header">
+    <image class="club-banner" src="{{clubInfo.bannerImage || defaultBanner}}" mode="aspectFill"></image>
+    <view class="club-info-card">
+      <view class="club-basic">
+        <image class="club-logo" src="{{clubInfo.logo || defaultLogo}}" mode="aspectFill"></image>
+        <view class="club-text">
+          <text class="club-name">{{clubInfo.name}}</text>
+          <text class="club-contact">{{clubInfo.contactInfo}}</text>
+        </view>
+        <view class="club-status active" wx:if="{{clubInfo.status === 'active'}}">
+          <text>招新中</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 社团介绍 -->
+  <view class="section">
+    <view class="section-title">社团介绍</view>
+    <text class="club-description">{{clubInfo.description}}</text>
+  </view>
+
+  <!-- 联系信息 -->
+  <view class="section" wx:if="{{clubInfo.contactInfo}}">
+    <view class="section-title">联系信息</view>
+    <view class="contact-list">
+      <view class="contact-item" wx:if="{{clubInfo.contactInfo.qq}}" bindtap="copyContact" data-value="{{clubInfo.contactInfo.qq}}">
+        <text class="contact-label">QQ</text>
+        <text class="contact-value">{{clubInfo.contactInfo.qq}}</text>
+        <text class="contact-copy">复制</text>
+      </view>
+      <view class="contact-item" wx:if="{{clubInfo.contactInfo.wechat}}" bindtap="copyContact" data-value="{{clubInfo.contactInfo.wechat}}">
+        <text class="contact-label">微信</text>
+        <text class="contact-value">{{clubInfo.contactInfo.wechat}}</text>
+        <text class="contact-copy">复制</text>
+      </view>
+      <view class="contact-item" wx:if="{{clubInfo.contactInfo.email}}" bindtap="copyContact" data-value="{{clubInfo.contactInfo.email}}">
+        <text class="contact-label">邮箱</text>
+        <text class="contact-value">{{clubInfo.contactInfo.email}}</text>
+        <text class="contact-copy">复制</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 部门列表 -->
+  <view class="section" wx:if="{{clubInfo.departments && clubInfo.departments.length > 0}}">
+    <view class="section-title">部门设置</view>
+    <view class="departments-list">
+      <view class="department-item" wx:for="{{clubInfo.departments}}" wx:key="id" bindtap="selectDepartment" data-dept="{{item}}">
+        <view class="dept-info">
+          <text class="dept-name">{{item.name}}</text>
+          <text class="dept-desc">{{item.description}}</text>
+          <view class="dept-stats">
+            <text class="stat-text">社员名额：{{item.maxMembers}}人</text>
+            <text class="stat-text">干事名额：{{item.maxOfficers}}人</text>
+          </view>
+        </view>
+        <view class="apply-arrow">></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-actions" wx:if="{{clubInfo.status === 'active'}}">
+    <button class="apply-btn" bindtap="showDepartmentPicker">立即报名</button>
+  </view>
+
+  <!-- 部门选择弹窗 -->
+  <view class="modal-overlay" wx:if="{{showModal}}" bindtap="hideModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">选择部门</text>
+        <text class="modal-close" bindtap="hideModal">×</text>
+      </view>
+      <view class="modal-body">
+        <view class="dept-option" wx:for="{{clubInfo.departments}}" wx:key="id" bindtap="confirmDepartment" data-dept="{{item}}">
+          <view class="dept-option-info">
+            <text class="dept-option-name">{{item.name}}</text>
+            <text class="dept-option-desc">{{item.description}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view> 

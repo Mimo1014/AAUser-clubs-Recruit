@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="hero-card">
+    <image class="avatar-lg" src="{{previewAvatar || currentAvatar}}" mode="aspectFill"></image>
+    <button class="ghost-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">更换头像</button>
+  </view>
+
+  <view class="form-card">
+    <view class="requirement-notice" wx:if="{{fromLogin}}">
+      <view class="notice-icon">⚠️</view>
+      <text class="notice-text">请设置您的昵称，不能使用默认的"微信用户"</text>
+    </view>
+    
+    <view class="input-item">
+      <text class="input-label">昵称 <text class="required">*</text></text>
+      <input class="input-control" type="nickname" placeholder="请输入您的昵称" value="{{nickname}}" bindinput="onNicknameInput" maxlength="20" />
+    </view>
+    
+    <view class="input-hint" wx:if="{{fromLogin}}">
+      <text class="hint-text">昵称不能为空或"微信用户"，建议使用真实姓名</text>
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+  <button class="save-btn" bindtap="onSave">保存</button>
+</view> 

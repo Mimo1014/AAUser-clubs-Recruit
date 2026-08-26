@@ -1,0 +1,235 @@
+/* pages/admin/club-create/club-create.wxss */
+.container {
+  background-color: #f8f9fa;
+  min-height: 100vh;
+  padding-bottom: 180rpx; /* 增加底部内边距以避免被固定按钮遮挡 */
+}
+
+/* 表单区块 */
+.form-section {
+  background: #fff;
+  margin-bottom: 20rpx;
+  padding: 30rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 30rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+/* 表单组 */
+.form-group {
+  margin-bottom: 30rpx;
+}
+
+.form-row{display:flex;gap:20rpx}
+.form-group.half{flex:1}
+
+.label {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.label.required::after {
+  content: '*';
+  color: #ff4d4f;
+  margin-left: 4rpx;
+}
+
+.input, .textarea, .picker {
+  width: 100%;
+  padding: 24rpx;
+  border: 2rpx solid #e8e8e8;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #333;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.input:focus, .textarea:focus {
+  border-color: #4A90E2;
+}
+
+.textarea {
+  min-height: 120rpx;
+  line-height: 1.5;
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  color: #999;
+}
+
+/* 图片上传 */
+.image-upload {
+  margin-top: 16rpx;
+}
+
+.upload-box {
+  width: 200rpx;
+  height: 200rpx;
+  border: 2rpx dashed #ddd;
+  border-radius: 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+}
+
+.upload-box.banner {
+  width: 100%;
+  height: 200rpx;
+}
+
+.upload-icon {
+  width: 60rpx;
+  height: 60rpx;
+  margin-bottom: 16rpx;
+  opacity: 0.5;
+}
+
+.upload-text {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.uploaded-image {
+  position: relative;
+  display: inline-block;
+}
+
+.uploaded-image.banner {
+  width: 100%;
+}
+
+.preview-image {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 12rpx;
+}
+
+.preview-image.banner {
+  width: 100%;
+  height: 200rpx;
+}
+
+.image-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.action-btn {
+  background: #f0f0f0;
+  color: #333;
+  border: none;
+  border-radius: 8rpx;
+  padding: 12rpx 24rpx;
+  font-size: 24rpx;
+}
+
+.action-btn.delete {
+  background: #fff2f0;
+  color: #ff4d4f;
+}
+
+/* 添加按钮 */
+.add-btn {
+  background: #4A90E2;
+  color: #fff;
+  border: none;
+  border-radius: 50rpx;
+  padding: 16rpx 32rpx;
+  font-size: 26rpx;
+}
+
+/* 部门列表 */
+.department-list {
+  margin-top: 20rpx;
+}
+
+.department-item {
+  background: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  border: 2rpx solid #e8e8e8;
+}
+
+.department-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.department-index {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #4A90E2;
+}
+
+.delete-dept-btn {
+  background: #fff2f0;
+  color: #ff4d4f;
+  border: none;
+  border-radius: 8rpx;
+  padding: 8rpx 16rpx;
+  font-size: 24rpx;
+}
+
+/* 提交区域 */
+.submit-section {
+  background: #fff;
+  margin: 20rpx 0 0 0;
+  padding: 30rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.1);
+}
+
+.submit-btn {
+  width: 100%;
+  height: 88rpx;
+  background: #4A90E2;
+  color: #fff;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.submit-btn:disabled {
+  background: #ccc;
+  color: #999;
+} 
+
+/* 当使用文字作为图标时 */
+text.upload-icon {
+  font-size: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  display: block;
+  opacity: 0.6;
+} 

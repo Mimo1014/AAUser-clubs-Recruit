@@ -1,0 +1,415 @@
+/* pages/admin/user-manage/user-manage.wxss */
+.container {
+  padding: 30rpx;
+  background: #f5f5f5;
+  min-height: 100vh;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.subtitle {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.search-box {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+  align-items: center;
+}
+
+.search-box input {
+  flex: 1;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+}
+
+.search-box button {
+  border-radius: 8rpx;
+  font-size: 28rpx;
+}
+
+/* 用户列表 */
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.result-item {
+  background: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.05);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  overflow: hidden;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar image {
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-placeholder {
+  font-size: 28rpx;
+  color: #666;
+  font-weight: bold;
+}
+
+.user-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.role {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.club {
+  font-size: 24rpx;
+  color: #007aff;
+}
+
+.club.no-club {
+  color: #ff9500;
+}
+
+/* 操作按钮 */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 15rpx;
+}
+
+.role-buttons {
+  display: flex;
+  gap: 10rpx;
+}
+
+.role-btn {
+  flex: 1;
+  font-size: 24rpx;
+  border-radius: 6rpx;
+  background: #f5f5f5;
+  color: #666;
+  border: 1px solid #ddd;
+}
+
+.role-btn.active {
+  background: #007aff;
+  color: white;
+  border-color: #007aff;
+}
+
+.club-assign {
+  display: flex;
+  justify-content: center;
+}
+
+.club-btn {
+  width: 200rpx;
+  font-size: 24rpx;
+  border-radius: 6rpx;
+}
+
+/* 空状态 */
+.empty {
+  text-align: center;
+  color: #999;
+  font-size: 28rpx;
+  padding: 100rpx 0;
+}
+
+/* 弹窗样式 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 16rpx;
+  width: 90%;
+  max-width: 600rpx;
+  max-height: 80vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx;
+  border-bottom: 1px solid #eee;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.modal-close {
+  font-size: 40rpx;
+  color: #999;
+  cursor: pointer;
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 30rpx;
+  max-height: calc(80vh - 200rpx);
+}
+
+.target-user {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 25rpx;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  border-left: 4rpx solid #007aff;
+  display: block;
+}
+
+/* 社团搜索框 */
+.club-search-box {
+  margin-bottom: 25rpx;
+  margin-top: 10rpx;
+}
+
+.club-search-input {
+  width: 100%;
+  background: white;
+  border: 2rpx solid #ddd;
+  border-radius: 10rpx;
+  padding: 24rpx 20rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+  line-height: 1.5;
+  height: 88rpx;
+}
+
+.club-search-input:focus {
+  border-color: #007aff;
+  background: white;
+}
+
+/* 社团列表 */
+.club-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15rpx;
+  max-height: 500rpx;
+  overflow-y: auto;
+  padding: 5rpx;
+}
+
+.club-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  border: 2rpx solid #eee;
+  border-radius: 12rpx;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.club-item.selected {
+  border-color: #007aff;
+  background: #f0f8ff;
+}
+
+.club-info {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.club-logo {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 8rpx;
+  margin-right: 20rpx;
+  overflow: hidden;
+}
+
+.club-logo image {
+  width: 100%;
+  height: 100%;
+}
+
+.club-placeholder {
+  background: #007aff;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: bold;
+}
+
+.remove-club {
+  background: #ff4d4f;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+}
+
+.club-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5rpx;
+}
+
+.club-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.club-desc {
+  font-size: 24rpx;
+  color: #666;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.club-status {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.selected-icon {
+  font-size: 32rpx;
+  color: #007aff;
+  font-weight: bold;
+  margin-left: 20rpx;
+}
+
+/* 无搜索结果提示 */
+.no-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 20rpx;
+  text-align: center;
+}
+
+.no-result-text {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 10rpx;
+}
+
+.no-result-hint {
+  font-size: 24rpx;
+  color: #ccc;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 20rpx;
+  padding: 30rpx;
+  border-top: 1px solid #eee;
+}
+
+.cancel-btn, .confirm-btn {
+  flex: 1;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+}
+
+.cancel-btn {
+  background: #f5f5f5;
+  color: #666;
+  border: 1px solid #ddd;
+}
+
+/* 响应式适配 */
+@media (max-width: 768rpx) {
+  .role-buttons {
+    flex-direction: column;
+  }
+  
+  .role-btn {
+    flex: none;
+  }
+  
+  .modal-content {
+    width: 95%;
+  }
+  
+  .club-item {
+    padding: 15rpx;
+  }
+  
+  .club-logo {
+    width: 50rpx;
+    height: 50rpx;
+  }
+} 
+
+.search-bar { box-shadow:0 6rpx 18rpx rgba(0,0,0,0.06); border-radius:16rpx; }
+.user-card { box-shadow:0 6rpx 18rpx rgba(0,0,0,0.06); border-radius:16rpx; }
+.action-btn { border-radius:12rpx; } 

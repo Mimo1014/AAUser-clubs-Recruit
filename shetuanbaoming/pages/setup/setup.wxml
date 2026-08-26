@@ -1,0 +1,81 @@
+<!--pages/setup/setup.wxml-->
+<view class="container">
+  <!-- 头部 -->
+  <view class="header">
+    <view class="logo">🎓</view>
+    <view class="title">系统初始化</view>
+    <view class="subtitle">设置第一个超级管理员</view>
+  </view>
+
+  <!-- 当前用户信息 -->
+  <view class="user-info" wx:if="{{userInfo}}">
+    <image class="avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+    <view class="user-details">
+      <text class="nickname">{{userInfo.nickName}}</text>
+      <text class="openid">OpenID: {{openid}}</text>
+    </view>
+  </view>
+
+  <!-- 登录提示 -->
+  <view class="login-section" wx:if="{{!userInfo}}">
+    <button class="login-btn" open-type="getUserProfile" bindgetuserprofile="getUserProfile" bindtap="getUserProfile">
+      <text class="login-icon">👤</text>
+      <text>微信登录</text>
+    </button>
+    <text class="login-tip">请先登录微信账号</text>
+  </view>
+
+  <!-- 设置选项 -->
+  <view class="setup-section" wx:if="{{userInfo}}">
+    <view class="section-title">选择设置方式</view>
+    
+    <view class="option-card" bindtap="setupAsSuperAdmin">
+      <view class="option-icon">👑</view>
+      <view class="option-content">
+        <text class="option-title">设置为超级管理员</text>
+        <text class="option-desc">将当前账号设置为系统超级管理员，拥有所有权限</text>
+      </view>
+      <text class="option-arrow">></text>
+    </view>
+
+    <view class="option-card" bindtap="setupAsAdmin">
+      <view class="option-icon">👨‍💼</view>
+      <view class="option-content">
+        <text class="option-title">设置为社团管理员</text>
+        <text class="option-desc">将当前账号设置为普通管理员，需要超级管理员授权</text>
+      </view>
+      <text class="option-arrow">></text>
+    </view>
+  </view>
+
+  <!-- 已有管理员信息 -->
+  <view class="existing-admins" wx:if="{{admins.length > 0}}">
+    <view class="section-title">现有管理员</view>
+    <view class="admin-list">
+      <view class="admin-item" wx:for="{{admins}}" wx:key="openid">
+        <view class="admin-info">
+          <text class="admin-name">{{item.nickName || '未知用户'}}</text>
+          <text class="admin-role">{{roleMap[item.role]}}</text>
+        </view>
+        <view class="admin-status {{item.role}}">{{roleMap[item.role]}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 说明文本 -->
+  <view class="instructions">
+    <view class="instruction-title">📝 说明</view>
+    <view class="instruction-list">
+      <text class="instruction-item">• 超级管理员拥有所有权限，包括创建社团、管理用户等</text>
+      <text class="instruction-item">• 社团管理员只能管理被分配的社团</text>
+      <text class="instruction-item">• 首次设置后，可在管理面板中修改权限</text>
+      <text class="instruction-item">• 建议先设置一个超级管理员账号</text>
+    </view>
+  </view>
+
+  <!-- 新增：底部操作按钮 -->
+  <view class="footer-actions" wx:if="{{userInfo}}">
+    <button class="primary-btn" bindtap="goAdmin">进入管理后台</button>
+    <button class="secondary-btn" bindtap="goHome">返回首页</button>
+  </view>
+</view> 

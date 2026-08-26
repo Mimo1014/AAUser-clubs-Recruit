@@ -1,0 +1,531 @@
+<!--pages/admin/review/review.wxml-->
+<view class="container">
+  <!-- 头部统计 -->
+  <view class="header-stats">
+    <view class="stat-item">
+      <text class="stat-number">{{stats.total || 0}}</text>
+      <text class="stat-label">总申请</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.pending || 0}}</text>
+      <text class="stat-label">待审核</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.approved || 0}}</text>
+      <text class="stat-label">已通过</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.rejected || 0}}</text>
+      <text class="stat-label">已拒绝</text>
+    </view>
+  </view>
+
+  <!-- 筛选器 -->
+  <view class="filter-section">
+    <view class="filter-row">
+      <!-- 状态筛选 -->
+      <picker range="{{statusOptions}}" range-key="label" value="{{statusIndex}}" bindchange="onStatusChange">
+        <view class="filter-item">
+          <text class="filter-label">状态：</text>
+          <text class="filter-value">{{statusOptions[statusIndex].label}}</text>
+          <text class="filter-arrow">▼</text>
+        </view>
+      </picker>
+
+      <!-- 社团筛选（超级管理员可见，使用自定义弹窗） -->
+      <view class="filter-item" bindtap="showClubPicker" wx:if="{{userRole === 'superAdmin'}}">
+        <text class="filter-label">社团：</text>
+        <text class="filter-value">{{clubOptions[clubIndex].name}}</text>
+        <text class="filter-arrow">▼</text>
+      </view>
+
+      <!-- 类型筛选 -->
+      <picker range="{{typeOptions}}" range-key="label" value="{{typeIndex}}" bindchange="onTypeChange">
+        <view class="filter-item">
+          <text class="filter-label">类型：</text>
+          <text class="filter-value">{{typeOptions[typeIndex].label}}</text>
+          <text class="filter-arrow">▼</text>
+        </view>
+      </picker>
+
+      <!-- 部门筛选（仅社团管理员可见） -->
+      <picker range="{{departmentOptions}}" range-key="label" value="{{departmentIndex}}" bindchange="onDepartmentFilterChange" wx:if="{{userRole === 'admin' && departmentOptions.length > 1}}">
+        <view class="filter-item">
+          <text class="filter-label">部门：</text>
+          <text class="filter-value">{{departmentOptions[departmentIndex].label}}</text>
+          <text class="filter-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 搜索框 -->
+    <view class="search-section">
+      <view class="search-box">
+        <input class="search-input" 
+               placeholder="搜索学生姓名、学号或手机号..." 
+               value="{{searchKeyword}}" 
+               bindinput="onSearchInput"
+               bindconfirm="onSearchConfirm"
+               confirm-type="search" />
+        <view class="search-icon" bindtap="onSearchConfirm">🔍</view>
+      </view>
+      <view class="search-actions" wx:if="{{searchKeyword}}">
+        <text class="search-result">找到 {{filteredCount}} 条结果</text>
+        <button class="clear-search-btn" size="mini" bindtap="clearSearch">清除</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 申请列表 -->
+  <view class="application-list">
+    <view class="list-header" wx:if="{{applications.length > 0}}">
+      <text class="sort-text">按时间排序</text>
+    </view>
+
+    <view class="empty-state" wx:if="{{!loading && applications.length === 0}}">
+      <image class="empty-icon" src="{{emptyIcon}}" mode="aspectFit"></image>
+      <text class="empty-text">{{searchKeyword ? '搜索无结果' : '暂无申请数据'}}</text>
+      <text class="empty-desc">{{searchKeyword ? '请尝试其他搜索关键词' : '当前筛选条件下没有找到相关申请'}}</text>
+    </view>
+
+    <view wx:if="{{applications.length > 0}}">
+      <view class="app-item" wx:for="{{applications}}" wx:key="_id" wx:for-item="app">
+
+      <view class="app-content" bindtap="viewAppDetail" data-app="{{app}}">
+        <view class="app-header">
+          <view class="user-info">
+            <image class="user-avatar" src="{{app.userInfo.avatarUrl}}" mode="aspectFill"></image>
+            <view class="user-text">
+              <text class="user-name">{{app.userInfo.nickName}}</text>
+              <text class="user-type">申请{{app.type === 'member' ? '社员' : '干事'}}</text>
+            </view>
+          </view>
+          <view class="status-badge {{app.status}}">
+            {{app.statusText}}
+          </view>
+        </view>
+
+        <view class="app-info">
+          <text class="club-name">{{app.clubInfo.name}}</text>
+          <text class="department-name">
+            {{app.status === 'approved' && app.assignedDepartmentName ? '分配至：' + app.assignedDepartmentName : '申请：' + app.departmentName}}
+          </text>
+          <text class="apply-time">{{app.createTimeText}}</text>
+        </view>
+
+        <view class="app-preview" wx:if="{{app.personalPhoto}}">
+          <text class="preview-label">个人照片:</text>
+          <image class="preview-photo" src="{{app.personalPhoto}}" mode="aspectFill" bindtap="previewPhoto" data-url="{{app.personalPhoto}}"></image>
+        </view>
+      </view>
+
+      <view class="app-actions">
+        <view class="action-row" wx:if="{{app.status === 'pending'}}">
+          <button class="action-btn approve" size="mini" bindtap="quickApprove" data-app-id="{{app._id}}">通过</button>
+          <button class="action-btn reject" size="mini" bindtap="quickReject" data-app-id="{{app._id}}">拒绝</button>
+        </view>
+        <view class="action-row" wx:if="{{app.status === 'approved'}}">
+          <button class="action-btn change-dept" size="mini" bindtap="showChangeDeptModal" data-app="{{app}}">修改部门</button>
+        </view>
+        <view class="action-row">
+          <button class="action-btn detail" size="mini" bindtap="viewAppDetail" data-app="{{app}}">查看详情</button>
+          <button class="action-btn delete" size="mini" bindtap="deleteApplication" data-app-id="{{app._id}}" data-user-name="{{app.realName}}">删除申请</button>
+        </view>
+      </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据统计（替代加载更多） -->
+  <view class="data-summary" wx:if="{{applications.length > 0}}">
+    <text class="summary-text">显示 {{applications.length}} 条记录</text>
+    <text class="summary-text" wx:if="{{searchKeyword}}">（搜索结果）</text>
+  </view>
+
+  <!-- ✅ 分页器 -->
+  <view class="pagination" wx:if="{{totalPages > 0}}">
+    <view class="pagination-info">
+      共 {{totalCount}} 条，第 {{currentPage}}/{{totalPages}} 页
+    </view>
+    
+    <view class="pagination-controls">
+      <!-- 首页 -->
+      <button 
+        class="pagination-btn" 
+        size="mini" 
+        disabled="{{currentPage === 1}}"
+        bindtap="goToFirstPage">
+        首页
+      </button>
+      
+      <!-- 上一页 -->
+      <button 
+        class="pagination-btn" 
+        size="mini" 
+        disabled="{{currentPage === 1}}"
+        bindtap="prevPage">
+        上一页
+      </button>
+      
+      <!-- 页码按钮 -->
+      <view class="page-numbers">
+        <!-- 前面省略号 -->
+        <block wx:if="{{currentPage > 3}}">
+          <text class="page-dots">...</text>
+        </block>
+        
+        <!-- 显示当前页前后2页 -->
+        <block wx:for="{{[currentPage-2, currentPage-1, currentPage, currentPage+1, currentPage+2]}}" wx:key="*this">
+          <button 
+            wx:if="{{item >= 1 && item <= totalPages}}"
+            class="page-num {{item === currentPage ? 'active' : ''}}"
+            size="mini"
+            data-page="{{item}}"
+            bindtap="goToPage">
+            {{item}}
+          </button>
+        </block>
+        
+        <!-- 后面省略号 -->
+        <block wx:if="{{currentPage < totalPages - 2}}">
+          <text class="page-dots">...</text>
+        </block>
+      </view>
+      
+      <!-- 下一页 -->
+      <button 
+        class="pagination-btn" 
+        size="mini" 
+        disabled="{{currentPage === totalPages}}"
+        bindtap="nextPage">
+        下一页
+      </button>
+      
+      <!-- 末页 -->
+      <button 
+        class="pagination-btn" 
+        size="mini" 
+        disabled="{{currentPage === totalPages}}"
+        bindtap="goToLastPage">
+        末页
+      </button>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading" wx:if="{{loading}}">
+    <text>加载中...</text>
+  </view>
+</view>
+
+<!-- 申请详情弹窗 -->
+<view class="modal-overlay" wx:if="{{showDetailModal}}" bindtap="hideDetailModal">
+  <view class="detail-modal" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">申请详情</text>
+      <text class="modal-close" bindtap="hideDetailModal">✕</text>
+    </view>
+
+    <scroll-view class="modal-content" scroll-y>
+      <view class="detail-section">
+        <text class="section-title">申请人信息</text>
+        <view class="info-item">
+          <image class="detail-avatar" src="{{currentApp.userInfo.avatarUrl}}" mode="aspectFill"></image>
+          <view class="info-text">
+            <text class="info-name">{{currentApp.userInfo.nickName}}</text>
+            <text class="info-desc">申请{{currentApp.type === 'member' ? '社员' : '干事'}} · {{currentApp.departmentName}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <text class="section-title">申请志愿</text>
+        <view class="content-item">
+          <text class="content-label">申请类型</text>
+          <text class="content-text">{{currentApp.type === 'member' ? '社员申请' : '干事申请'}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.type === 'officer' && currentApp.departmentName}}">
+          <text class="content-label">第一志愿</text>
+          <text class="content-text">{{currentApp.departmentName}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.type === 'officer' && currentApp.secondaryDepartmentName}}">
+          <text class="content-label">第二志愿</text>
+          <text class="content-text">{{currentApp.secondaryDepartmentName}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.type === 'officer' && currentApp.obeyAdjustment !== undefined}}">
+          <text class="content-label">是否服从调剂</text>
+          <text class="content-text">{{currentApp.obeyAdjustment ? '服从调剂' : '不服从调剂'}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <text class="section-title">申请内容</text>
+        <view class="content-item" wx:if="{{currentApp.personalPhoto}}">
+          <text class="content-label">个人照片</text>
+          <image class="content-photo" src="{{currentApp.personalPhoto}}" mode="aspectFill" bindtap="previewPhoto" data-url="{{currentApp.personalPhoto}}"></image>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.lifeExperience}}">
+          <text class="content-label">生活经历</text>
+          <text class="content-text">{{currentApp.lifeExperience}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.expectedGains}}">
+          <text class="content-label">期望收获</text>
+          <text class="content-text">{{currentApp.expectedGains}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.selfIntroduction}}">
+          <text class="content-label">自我介绍</text>
+          <text class="content-text">{{currentApp.selfIntroduction}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.specialSkills}}">
+          <text class="content-label">特长技能</text>
+          <text class="content-text">{{currentApp.specialSkills}}</text>
+        </view>
+
+        <view class="content-item" wx:if="{{currentApp.realName}}">
+          <text class="content-label">姓名</text>
+          <text class="content-text">{{currentApp.realName}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.studentId}}">
+          <text class="content-label">学号</text>
+          <text class="content-text">{{currentApp.studentId}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.phone}}">
+          <text class="content-label">手机号</text>
+          <text class="content-text">{{currentApp.phone}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.major}}">
+          <text class="content-label">专业</text>
+          <text class="content-text">{{currentApp.major}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.grade}}">
+          <text class="content-label">年级</text>
+          <text class="content-text">{{currentApp.grade}}</text>
+        </view>
+        <view class="content-item" wx:if="{{currentApp.additionalInfo}}">
+          <text class="content-label">其他信息</text>
+          <text class="content-text">{{currentApp.additionalInfo}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section" wx:if="{{currentApp.status !== 'pending'}}">
+        <text class="section-title">审核信息</text>
+        <view class="review-info">
+          <text class="review-status">状态：{{currentApp.statusText}}</text>
+          <text class="review-time" wx:if="{{currentApp.reviewTime}}">审核时间：{{currentApp.reviewTimeText}}</text>
+          <text class="review-note" wx:if="{{currentApp.reviewNote}}">审核备注：{{currentApp.reviewNote}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="modal-actions" wx:if="{{currentApp.status === 'pending'}}">
+      <button class="modal-btn approve" bindtap="showApproveModal" data-app-id="{{currentApp._id}}">通过申请</button>
+      <button class="modal-btn reject" bindtap="showRejectModal" data-app-id="{{currentApp._id}}">拒绝申请</button>
+      <button class="modal-btn interview" bindtap="showInterviewModal" wx:if="{{currentApp.type === 'officer'}}">发送面试通知</button>
+    </view>
+  </view>
+</view>
+
+<!-- 面试通知弹窗 -->
+<view class="modal-overlay" wx:if="{{showInterviewModal}}" bindtap="hideInterviewModal">
+  <view class="interview-modal" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">发送面试通知</text>
+      <text class="modal-close" bindtap="hideInterviewModal">✕</text>
+    </view>
+
+    <view class="form-content">
+      <view class="form-group">
+        <text class="form-label">面试时间</text>
+        <picker mode="multiSelector" range="{{dateTimeOptions}}" value="{{dateTimeIndex}}" bindchange="onDateTimeChange">
+          <view class="form-input">{{interviewDateTime || '请选择面试时间'}}</view>
+        </picker>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">面试地点</text>
+        <input class="form-input" placeholder="请输入面试地点" value="{{interviewLocation}}" bindinput="onLocationInput" />
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">备注信息</text>
+        <textarea class="form-textarea" placeholder="请输入备注信息（选填）" value="{{interviewNote}}" bindinput="onNoteInput" maxlength="200"></textarea>
+      </view>
+    </view>
+
+    <view class="modal-actions">
+      <button class="modal-btn cancel" bindtap="hideInterviewModal">取消</button>
+      <button class="modal-btn confirm" bindtap="sendInterviewNotice">发送通知</button>
+    </view>
+  </view>
+</view>
+
+<!-- 通过申请弹窗 -->
+<view class="modal-overlay" wx:if="{{showApproveModal}}" bindtap="hideApproveModal">
+  <view class="review-modal" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">通过并发送通知</text>
+      <text class="modal-close" bindtap="hideApproveModal">✕</text>
+    </view>
+
+    <view class="form-content">
+      <view class="form-group">
+        <text class="form-label">审核结果</text>
+        <view class="result-display approved">申请已通过</view>
+      </view>
+
+      <!-- 只有干事申请才显示分配部门 -->
+      <view class="form-group" wx:if="{{currentApp.type === 'officer'}}">
+        <text class="form-label">分配部门 *</text>
+        <picker range="{{departmentOptions}}" range-key="name" value="{{selectedDepartmentIndex}}" bindchange="onDepartmentChange">
+          <view class="form-input picker-input">
+            <text class="picker-text">{{departmentOptions[selectedDepartmentIndex].name || '请选择部门'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+        <view class="form-hint">
+          学生志愿：第一志愿-{{currentApp.departmentName}}
+          <text wx:if="{{currentApp.secondaryDepartmentId}}">，第二志愿-{{currentApp.secondaryDepartmentName || '未知'}}</text>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">通过原因 *</text>
+        <textarea class="form-textarea" placeholder="请说明通过原因，将发送给申请人..." value="{{approveMessage}}" bindinput="onApproveMessageInput" maxlength="300"></textarea>
+        <view class="char-count">{{approveMessage.length || 0}}/300</view>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">审核备注</text>
+        <textarea class="form-textarea" placeholder="请输入审核备注（内部记录，申请人不可见）" value="{{approveNote}}" bindinput="onApproveNoteInput" maxlength="200"></textarea>
+        <view class="char-count">{{approveNote.length || 0}}/200</view>
+      </view>
+    </view>
+
+    <view class="modal-actions">
+      <button class="modal-btn cancel" bindtap="hideApproveModal">取消</button>
+      <button class="modal-btn confirm" bindtap="confirmApprove">发送通知</button>
+    </view>
+  </view>
+</view>
+
+<!-- 拒绝申请弹窗 -->
+<view class="modal-overlay" wx:if="{{showRejectModal}}" bindtap="hideRejectModal">
+  <view class="review-modal" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">拒绝并发送通知</text>
+      <text class="modal-close" bindtap="hideRejectModal">✕</text>
+    </view>
+
+    <view class="form-content">
+      <view class="form-group">
+        <text class="form-label">审核结果</text>
+        <view class="result-display rejected">申请被拒绝</view>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">拒绝原因 *</text>
+        <textarea class="form-textarea" placeholder="请说明拒绝原因，将发送给申请人..." value="{{rejectMessage}}" bindinput="onRejectMessageInput" maxlength="300"></textarea>
+        <view class="char-count">{{rejectMessage.length || 0}}/300</view>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">审核备注</text>
+        <textarea class="form-textarea" placeholder="请输入审核备注（内部记录，申请人不可见）" value="{{rejectNote}}" bindinput="onRejectNoteInput" maxlength="200"></textarea>
+        <view class="char-count">{{rejectNote.length || 0}}/200</view>
+      </view>
+    </view>
+
+    <view class="modal-actions">
+      <button class="modal-btn cancel" bindtap="hideRejectModal">取消</button>
+      <button class="modal-btn confirm" bindtap="confirmReject">发送通知</button>
+    </view>
+  </view>
+</view>
+
+<!-- 社团选择弹窗 -->
+<view class="modal-overlay" wx:if="{{showClubPickerModal}}" bindtap="hideClubPicker">
+  <view class="club-picker-modal" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">选择社团</text>
+      <view class="modal-close" bindtap="hideClubPicker">×</view>
+    </view>
+
+    <!-- 搜索框 -->
+    <view class="club-search-box">
+      <input class="club-search-input" 
+             placeholder="搜索社团名称..." 
+             value="{{clubSearchKeyword}}" 
+             bindinput="onClubSearchInput"
+             focus="{{true}}" />
+      <text class="club-search-icon">🔍</text>
+    </view>
+
+    <!-- 社团列表 -->
+    <scroll-view class="club-list" scroll-y="true">
+      <view class="club-item {{clubOptions[clubIndex]._id === item._id ? 'selected' : ''}}" 
+            wx:for="{{filteredClubOptions}}" 
+            wx:key="_id"
+            bindtap="selectClub"
+            data-index="{{index}}">
+        <text class="club-name">{{item.name}}</text>
+        <text class="club-check" wx:if="{{clubOptions[clubIndex]._id === item._id}}">✓</text>
+      </view>
+      
+      <view class="club-empty" wx:if="{{filteredClubOptions.length === 0}}">
+        <text class="empty-text">未找到匹配的社团</text>
+        <text class="empty-hint">请尝试其他关键词</text>
+      </view>
+    </scroll-view>
+
+    <view class="club-count">
+      <text>共 {{filteredClubOptions.length}} 个社团</text>
+    </view>
+  </view>
+</view>
+
+<!-- 修改部门弹窗 -->
+<view class="modal-overlay" wx:if="{{showChangeDeptModal}}" bindtap="hideChangeDeptModal">
+  <view class="review-modal" catchtap="stopPropagation">
+    <view class="modal-header">
+      <text class="modal-title">修改分配部门</text>
+      <text class="modal-close" bindtap="hideChangeDeptModal">✕</text>
+    </view>
+
+    <view class="form-content">
+      <view class="change-dept-info">
+        <view class="info-row">
+          <text class="info-label">学生姓名：</text>
+          <text class="info-value">{{currentApp.realName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">当前部门：</text>
+          <text class="info-value current-dept">{{currentApp.assignedDepartmentName || currentApp.departmentName}}</text>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">选择新部门 *</text>
+        <picker range="{{changeDeptOptions}}" range-key="name" value="{{changeDeptIndex}}" bindchange="onChangeDeptChange">
+          <view class="form-input picker-input">
+            <text class="picker-text">{{changeDeptOptions[changeDeptIndex].name || '请选择部门'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+        <view class="form-hint">
+          <text>选择要调整到的新部门</text>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <text class="form-label">修改原因</text>
+        <textarea class="form-textarea" placeholder="请输入修改原因（选填）" value="{{changeDeptReason}}" bindinput="onChangeDeptReasonInput" maxlength="200"></textarea>
+        <view class="char-count">{{changeDeptReason.length || 0}}/200</view>
+      </view>
+    </view>
+
+    <view class="modal-actions">
+      <button class="modal-btn cancel" bindtap="hideChangeDeptModal">取消</button>
+      <button class="modal-btn confirm" bindtap="confirmChangeDept">确认修改</button>
+    </view>
+  </view>
+</view> 

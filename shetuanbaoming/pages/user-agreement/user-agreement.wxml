@@ -1,0 +1,136 @@
+<view class="agreement-page">
+  <view class="header">
+    <view class="title">用户服务协议</view>
+    <view class="update-time">最后更新时间：2025年10月</view>
+  </view>
+
+  <scroll-view class="content" scroll-y="true">
+    <view class="section">
+      <view class="section-title">1. 服务条款</view>
+      <view class="section-content">
+        <text class="paragraph">欢迎使用"百团大战"社团报名平台（以下简称"本平台"）。本协议是您与平台之间的法律协议。</text>
+        <text class="list-item">• 本平台为学生社团报名和管理提供技术服务</text>
+        <text class="list-item">• 使用本平台即表示您同意遵守本协议的所有条款</text>
+        <text class="list-item">• 本协议对所有用户具有法律约束力</text>
+        <text class="list-item">• 我们有权根据需要修改本协议</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">2. 用户责任</view>
+      <view class="section-content">
+        <text class="paragraph">作为本平台用户，您需要承担以下责任：</text>
+        <text class="list-item">• 提供真实、准确、完整的个人信息</text>
+        <text class="list-item">• 妥善保管您的账户信息和密码</text>
+        <text class="list-item">• 不得恶意注册多个账户</text>
+        <text class="list-item">• 不得发布虚假、违法或不当信息</text>
+        <text class="list-item">• 不得干扰平台的正常运行</text>
+        <text class="list-item">• 遵守学校相关规章制度</text>
+        <text class="paragraph">如违反上述责任，我们有权暂停或终止您的账户。</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">3. 平台服务</view>
+      <view class="section-content">
+        <text class="paragraph">本平台为您提供以下服务：</text>
+        <text class="list-item">• 社团信息展示和浏览</text>
+        <text class="list-item">• 在线报名申请功能</text>
+        <text class="list-item">• 申请状态跟踪和通知</text>
+        <text class="list-item">• 个人信息管理</text>
+        <text class="list-item">• 社团管理工具（管理员）</text>
+        <text class="paragraph">我们致力于提供稳定、安全、便捷的服务体验。</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">4. 账户管理</view>
+      <view class="section-content">
+        <text class="paragraph">关于您的账户管理：</text>
+        <text class="list-item">• 一人一号：每位用户只能注册一个账户</text>
+        <text class="list-item">• 实名制：需要使用真实身份信息注册</text>
+        <text class="list-item">• 账户安全：您需要保护好自己的账户安全</text>
+        <text class="list-item">• 信息更新：及时更新个人信息变化</text>
+        <text class="list-item">• 注销权利：您可以申请注销账户</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">5. 内容规范</view>
+      <view class="section-content">
+        <text class="paragraph">在使用本平台时，禁止发布以下内容：</text>
+        <text class="list-item">• 违反法律法规的内容</text>
+        <text class="list-item">• 虚假、误导性信息</text>
+        <text class="list-item">• 侵犯他人权益的内容</text>
+        <text class="list-item">• 涉及政治敏感话题</text>
+        <text class="list-item">• 广告、营销等商业内容</text>
+        <text class="list-item">• 其他不当或有害内容</text>
+        <text class="paragraph">违规内容将被删除，严重者将被封禁账户。</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">6. 知识产权</view>
+      <view class="section-content">
+        <text class="paragraph">关于知识产权保护：</text>
+        <text class="list-item">• 平台软件及相关技术受知识产权保护</text>
+        <text class="list-item">• 用户上传的内容版权归用户所有</text>
+        <text class="list-item">• 用户授权平台使用上传的内容</text>
+        <text class="list-item">• 不得侵犯他人的知识产权</text>
+        <text class="list-item">• 发现侵权行为请及时举报</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">7. 免责声明</view>
+      <view class="section-content">
+        <text class="paragraph">在法律允许的范围内，本平台不承担以下责任：</text>
+        <text class="list-item">• 因网络故障导致的服务中断</text>
+        <text class="list-item">• 用户自身原因造成的损失</text>
+        <text class="list-item">• 第三方行为导致的问题</text>
+        <text class="list-item">• 不可抗力因素影响</text>
+        <text class="list-item">• 用户违规行为的后果</text>
+        <text class="paragraph">但我们会尽力维护平台的稳定运行。</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">8. 服务变更</view>
+      <view class="section-content">
+        <text class="paragraph">我们保留以下权利：</text>
+        <text class="list-item">• 根据需要修改或升级服务功能</text>
+        <text class="list-item">• 暂停或终止部分服务</text>
+        <text class="list-item">• 调整服务条款和政策</text>
+        <text class="list-item">• 增加新的功能和服务</text>
+        <text class="paragraph">重大变更会提前通知用户。</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">9. 争议解决</view>
+      <view class="section-content">
+        <text class="paragraph">如发生争议，将按以下方式处理：</text>
+        <text class="list-item">• 优先通过友好协商解决</text>
+        <text class="list-item">• 协商不成可向学校相关部门申诉</text>
+        <text class="list-item">• 本协议受中华人民共和国法律管辖</text>
+        <text class="list-item">• 争议解决地为学校所在地</text>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">10. 联系方式</view>
+      <view class="section-content">
+        <text class="paragraph">如需联系我们：</text>
+        <text class="list-item">• 平台内反馈：使用应用内反馈功能</text>
+         <text class="list-item">• 邮箱：2862176361@qq.com</text>
+        <text class="list-item">• 办公地址：学校相关管理部门</text>
+        <text class="paragraph">我们将及时回复您的问题和建议。</text>
+      </view>
+    </view>
+
+    <view class="footer">
+      <text class="footer-text">感谢您使用"百团大战"社团报名平台！</text>
+      <button class="contact-btn" bindtap="contactService">联系客服</button>
+    </view>
+  </scroll-view>
+</view>

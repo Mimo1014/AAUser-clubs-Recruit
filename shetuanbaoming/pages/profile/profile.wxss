@@ -1,0 +1,496 @@
+/* pages/profile/profile.wxss */
+.container {
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+/* 游客模式 */
+.guest-mode {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+}
+
+.guest-card {
+  background: white;
+  border-radius: 20rpx;
+  padding: 60rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.08);
+  width: 100%;
+  max-width: 600rpx;
+}
+
+.guest-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 60rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.6;
+}
+
+.guest-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.guest-hint {
+  font-size: 28rpx;
+  color: #666;
+  text-align: center;
+  line-height: 1.6;
+  margin-bottom: 40rpx;
+}
+
+.login-btn {
+  background: linear-gradient(135deg, #4A90E2, #357ABD);
+  color: white;
+  border-radius: 50rpx;
+  padding: 24rpx 80rpx;
+  font-size: 30rpx;
+  border: none;
+}
+
+.login-btn::after {
+  border: none;
+}
+
+/* 用户信息头部 */
+.user-header {
+  background: linear-gradient(135deg, #4A90E2, #357ABD);
+  padding: 40rpx 30rpx;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 8rpx 24rpx rgba(74,144,226,0.25);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50rpx;
+  margin-right: 25rpx;
+  border: 3rpx solid rgba(255, 255, 255, 0.3);
+}
+
+.user-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.nickname {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 10rpx;
+}
+
+.role {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
+
+/* 内容区域 */
+.section {
+  margin: 30rpx;
+  background: white;
+  border-radius: 20rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.section-title {
+  padding: 30rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* 申请列表 */
+.applications-list {
+  padding: 0 30rpx 30rpx;
+}
+
+.app-item {
+  padding: 25rpx 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.app-item:last-child {
+  border-bottom: none;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.club-info {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.club-logo {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 10rpx;
+  margin-right: 15rpx;
+}
+
+.club-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.club-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5rpx;
+}
+
+.dept-name {
+  font-size: 22rpx;
+  color: #666;
+}
+
+.app-status {
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 20rpx;
+  font-weight: bold;
+}
+
+.app-status.pending {
+  background: rgba(255, 193, 7, 0.1);
+  color: #ffc107;
+}
+
+.app-status.approved {
+  background: rgba(40, 167, 69, 0.1);
+  color: #28a745;
+}
+
+.app-status.rejected {
+  background: rgba(220, 53, 69, 0.1);
+  color: #dc3545;
+}
+
+.app-status.interview {
+  background: rgba(74, 144, 226, 0.1);
+  color: #4A90E2;
+}
+
+.app-type,
+.app-time {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.type-label,
+.time-label {
+  font-size: 24rpx;
+  color: #999;
+  margin-right: 10rpx;
+}
+
+.type-value,
+.time-value {
+  font-size: 24rpx;
+  color: #333;
+}
+
+/* 面试信息 */
+.interview-info {
+  background: rgba(74, 144, 226, 0.05);
+  padding: 20rpx;
+  border-radius: 10rpx;
+  margin-top: 15rpx;
+}
+
+.interview-item {
+  display: flex;
+  margin-bottom: 10rpx;
+}
+
+.interview-item:last-child {
+  margin-bottom: 0;
+}
+
+.interview-label {
+  font-size: 24rpx;
+  color: #4A90E2;
+  margin-right: 10rpx;
+  flex-shrink: 0;
+}
+
+.interview-value {
+  font-size: 24rpx;
+  color: #333;
+  flex: 1;
+}
+
+/* 审核备注 */
+.review-note {
+  background: rgba(255, 193, 7, 0.05);
+  padding: 15rpx;
+  border-radius: 8rpx;
+  margin-top: 15rpx;
+  display: flex;
+}
+
+.note-label {
+  font-size: 24rpx;
+  color: #ffc107;
+  margin-right: 10rpx;
+  flex-shrink: 0;
+}
+
+.note-value {
+  font-size: 24rpx;
+  color: #333;
+  flex: 1;
+}
+
+/* 录取信息高亮显示 */
+.assigned-info {
+  background: linear-gradient(135deg, rgba(40, 167, 69, 0.08), rgba(40, 167, 69, 0.02));
+  border: 2rpx solid rgba(40, 167, 69, 0.3);
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin-top: 15rpx;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4rpx 12rpx rgba(40, 167, 69, 0.1);
+}
+
+.assigned-icon {
+  font-size: 48rpx;
+  margin-right: 20rpx;
+  animation: celebrateIcon 2s ease-in-out infinite;
+}
+
+@keyframes celebrateIcon {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.1) rotate(-10deg); }
+  75% { transform: scale(1.1) rotate(10deg); }
+}
+
+.assigned-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.assigned-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #28a745;
+  margin-bottom: 8rpx;
+}
+
+.assigned-dept {
+  font-size: 26rpx;
+  color: #155724;
+  font-weight: 500;
+}
+
+/* 志愿信息显示 */
+.preference-info {
+  background: rgba(74, 144, 226, 0.05);
+  padding: 15rpx 20rpx;
+  border-radius: 8rpx;
+  margin-top: 12rpx;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.preference-label {
+  font-size: 24rpx;
+  color: #4A90E2;
+  margin-right: 8rpx;
+}
+
+.preference-value {
+  font-size: 24rpx;
+  color: #333;
+  font-weight: 500;
+  margin-right: 10rpx;
+}
+
+/* 消息列表 */
+.messages-list {
+  padding: 0 30rpx 30rpx;
+}
+
+.msg-item {
+  position: relative;
+  padding: 25rpx 15rpx 48rpx;
+  border-bottom: 1px solid #f0f0f0;
+  border-radius: 12rpx;
+}
+
+.msg-item:last-child {
+  border-bottom: none;
+}
+
+.msg-item.unread {
+  background: rgba(74, 144, 226, 0.02);
+  border-radius: 10rpx;
+  padding: 25rpx 15rpx;
+  margin-bottom: 10rpx;
+}
+
+.msg-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15rpx;
+}
+
+.msg-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  flex: 1;
+}
+
+.msg-time {
+  font-size: 20rpx;
+  color: #999;
+}
+
+.msg-content {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.6;
+}
+
+.msg-status {
+  position: absolute;
+  top: 25rpx;
+  right: 15rpx;
+  width: 16rpx;
+  height: 16rpx;
+  background: #ff4757;
+  border-radius: 50%;
+}
+
+/* 消息项删除按钮 */
+.msg-item { position: relative; }
+.msg-delete { position: absolute; right: 10rpx; bottom: 10rpx; padding: 8rpx 16rpx; font-size: 22rpx; border: none; }
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 30rpx;
+}
+
+.empty-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 30rpx;
+}
+
+.goto-clubs {
+  padding: 15rpx 30rpx;
+  background: #4A90E2;
+  color: white;
+  border-radius: 25rpx;
+  font-size: 24rpx;
+  text-decoration: none;
+}
+
+/* 管理员入口 */
+.admin-section {
+  margin: 30rpx;
+}
+
+.admin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx;
+  background: linear-gradient(135deg, #f39c12, #e67e22);
+  color: white;
+  border-radius: 20rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 4rpx 15rpx rgba(243, 156, 18, 0.3);
+}
+
+.admin-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 15rpx;
+}
+
+/* 加载状态 */
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 100rpx 0;
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 编辑资料按钮 */
+.edit-btn {
+  padding: 12rpx 24rpx;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border: 1rpx solid rgba(255, 255, 255, 0.45);
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.12);
+}
+
+.edit-btn:active {
+  opacity: 0.85;
+  transform: translateY(1rpx);
+} 
+
+/* 空状态统一样式 */
+.empty-state { text-align:center; color:#999; padding: 60rpx 0; }
+
+/* 未读红点动画 */
+@keyframes pulseDot { 0% { transform: scale(1); opacity:.9 } 50% { transform: scale(1.25); opacity:.6 } 100% { transform: scale(1); opacity:.9 } }
+.msg-status { animation: pulseDot 1.6s infinite ease-in-out; }
+
+/* 删除按钮视觉统一 */
+.msg-delete { position:absolute !important; right:8rpx; bottom:8rpx; padding: 6rpx 14rpx; font-size:20rpx; border:none; border-radius:999rpx; background: linear-gradient(135deg,#ff6b6b,#ff4d4f); color:#fff; box-shadow:0 4rpx 10rpx rgba(255,77,79,.22); width:auto !important; min-width:unset !important; display:inline-flex !important; align-items:center; justify-content:center; }
+.msg-delete::after{ border:none; }
+.msg-delete:active{ transform: translateY(1rpx); opacity:.95 } 

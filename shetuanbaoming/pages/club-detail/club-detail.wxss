@@ -1,0 +1,278 @@
+/* pages/club-detail/club-detail.wxss */
+.container {
+  background: #f8f9fa;
+  min-height: 100vh;
+  padding-bottom: 120rpx;
+}
+
+/* 社团头部 */
+.club-header {
+  position: relative;
+  height: 400rpx;
+}
+
+.club-banner {
+  width: 100%;
+  height: 100%;
+}
+
+.club-info-card {
+  position: absolute;
+  bottom: -60rpx;
+  left: 30rpx;
+  right: 30rpx;
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.08);
+}
+
+.club-basic {
+  display: flex;
+  align-items: center;
+}
+
+.club-logo {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 20rpx;
+  margin-right: 20rpx;
+}
+
+.club-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.club-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.club-contact {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.club-status {
+  padding: 10rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: bold;
+}
+
+.club-status.active {
+  background: rgba(74, 144, 226, 0.1);
+  color: #4A90E2;
+}
+
+.club-status.inactive {
+  background: rgba(153, 153, 153, 0.1);
+  color: #999;
+}
+
+/* 内容区域 */
+.section {
+  margin: 30rpx;
+  padding: 30rpx;
+  background: white;
+  border-radius: 20rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+}
+
+.section:first-child {
+  margin-top: 100rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 25rpx;
+}
+
+.club-description {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.8;
+}
+
+/* 部门列表 */
+.departments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.department-item {
+  display: flex;
+  align-items: center;
+  padding: 25rpx;
+  background: #f8f9fa;
+  border-radius: 15rpx;
+  transition: all 0.2s;
+}
+
+.department-item:active {
+  background: #eef2f7;
+  transform: scale(0.99);
+}
+
+.dept-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dept-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 10rpx;
+}
+
+.dept-desc {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 15rpx;
+}
+
+.dept-stats {
+  display: flex;
+  gap: 20rpx;
+}
+
+.stat-text {
+  font-size: 22rpx;
+  color: #4A90E2;
+  background: rgba(74, 144, 226, 0.1);
+  padding: 5rpx 12rpx;
+  border-radius: 10rpx;
+}
+
+.apply-arrow {
+  font-size: 32rpx;
+  color: #ccc;
+  margin-left: 20rpx;
+}
+
+/* 联系信息 */
+.contact-list { display: flex; flex-direction: column; gap: 16rpx; }
+.contact-item { display:flex; align-items:center; justify-content:space-between; padding: 20rpx; background:#f8f9fa; border-radius:12rpx; transition: background .15s ease; }
+.contact-item:active { background:#eef2f7; }
+.contact-label { font-size: 26rpx; color: #333; font-weight: 600; }
+.contact-value { flex: 1; margin: 0 20rpx; font-size: 26rpx; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contact-copy { color:#4A90E2; font-size:26rpx; }
+
+/* 底部按钮 */
+.bottom-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 20rpx 30rpx;
+  border-top: 1px solid #f0f0f0;
+  box-shadow: 0 -8rpx 24rpx rgba(0, 0, 0, 0.05);
+}
+
+.apply-btn {
+  width: 100%;
+  padding: 25rpx;
+  background: linear-gradient(135deg, #4A90E2, #357ABD);
+  color: white;
+  border-radius: 15rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  border: none;
+  box-shadow: 0 12rpx 24rpx rgba(74, 144, 226, 0.25);
+}
+
+.apply-btn::after {
+  border: none;
+}
+
+/* 模态框 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  width: 600rpx;
+  max-height: 80vh;
+  background: white;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.modal-close {
+  font-size: 40rpx;
+  color: #999;
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-body {
+  max-height: 500rpx;
+  overflow-y: auto;
+}
+
+.dept-option {
+  padding: 30rpx;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.3s;
+}
+
+.dept-option:last-child {
+  border-bottom: none;
+}
+
+.dept-option:active {
+  background: #f8f9fa;
+}
+
+.dept-option-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.dept-option-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.dept-option-desc {
+  font-size: 24rpx;
+  color: #666;
+} 

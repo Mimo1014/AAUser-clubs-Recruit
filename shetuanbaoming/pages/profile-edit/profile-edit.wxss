@@ -1,0 +1,46 @@
+/* 顶层 */
+.page { background: #f6f7fb; min-height: 100vh; padding-bottom: 200rpx; }
+
+/* 顶部头像卡片 */
+.hero-card {
+  background: linear-gradient(135deg, #4A90E2, #357ABD);
+  padding: 60rpx 30rpx 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.avatar-lg {
+  width: 160rpx; height: 160rpx; border-radius: 80rpx; border: 4rpx solid rgba(255,255,255,0.6);
+  box-shadow: 0 12rpx 30rpx rgba(0,0,0,0.15);
+}
+.ghost-btn {
+  margin-left: 24rpx;
+  padding: 16rpx 28rpx;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 1rpx solid rgba(255,255,255,0.45);
+  border-radius: 999rpx;
+  font-size: 26rpx;
+}
+.ghost-btn:active { opacity: 0.85; }
+
+/* 表单卡片 */
+.form-card {
+  background: #fff; margin: -50rpx 24rpx 24rpx; border-radius: 20rpx; padding: 24rpx; box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.06);
+}
+.input-item { display: flex; align-items: center; padding: 20rpx 10rpx; border-radius: 14rpx; background: #f9fafb; }
+.input-label { width: 140rpx; color: #666; font-size: 28rpx; }
+.input-control { flex: 1; font-size: 28rpx; color: #333; padding: 12rpx 16rpx; }
+
+/* 底部保存按钮（悬浮满宽） */
+.save-btn {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24rpx + env(safe-area-inset-bottom));
+  min-width: 420rpx; padding: 0 40rpx; height: 92rpx;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #20bf6b, #0fb976);
+  border: none; color: #fff; border-radius: 999rpx; font-size: 32rpx; font-weight: 600;
+  box-shadow: 0 12rpx 24rpx rgba(15, 185, 118, 0.28);
+}
+.save-btn:active { transform: translate(-50%, 2rpx); opacity: 0.95; }
+
+.safe-bottom { height: calc(24rpx + env(safe-area-inset-bottom)); } 

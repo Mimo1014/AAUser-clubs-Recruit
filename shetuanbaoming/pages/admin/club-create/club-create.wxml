@@ -1,0 +1,149 @@
+<!--pages/admin/club-create/club-create.wxml-->
+<view class="container">
+  <form bindsubmit="submitForm">
+    <!-- 基本信息 -->
+    <view class="form-section">
+      <view class="section-title">基本信息</view>
+      
+      <view class="form-group">
+        <text class="label required">社团名称</text>
+        <textarea class="textarea" name="name" placeholder="请输入社团名称" value="{{formData.name}}" bindinput="onInputChange" data-field="name" maxlength="30" />
+      </view>
+
+      <view class="form-group">
+        <text class="label required">社团分类</text>
+        <picker range="{{categories}}" bindchange="onCategoryChange" value="{{categoryIndex}}">
+          <view class="picker">
+            {{categories[categoryIndex] || '请选择分类'}}
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-group">
+        <text class="label required">简短描述</text>
+        <textarea class="textarea" name="description" placeholder="请输入社团简短描述" value="{{formData.description}}" bindinput="onInputChange" data-field="description" maxlength="50" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">详细介绍</text>
+        <textarea class="textarea" name="introduction" placeholder="请输入社团详细介绍" value="{{formData.introduction}}" bindinput="onInputChange" data-field="introduction" maxlength="500"></textarea>
+      </view>
+
+      <view class="form-group">
+        <text class="label">加入要求</text>
+        <textarea class="textarea" name="requirements" placeholder="请输入加入社团的要求" value="{{formData.requirements}}" bindinput="onInputChange" data-field="requirements" maxlength="200"></textarea>
+      </view>
+    </view>
+
+    <!-- 图片上传 -->
+    <view class="form-section">
+      <view class="section-title">社团图片</view>
+      
+      <view class="form-group">
+        <text class="label">社团Logo</text>
+        <view class="image-upload">
+          <view class="upload-box" bindtap="uploadLogo" wx:if="{{!formData.logo}}">
+            <image class="upload-icon" src="{{cameraIcon}}" mode="aspectFit" wx:if="{{cameraIcon}}"></image>
+            <text class="upload-icon" wx:else>📷</text>
+            <text class="upload-text">上传Logo</text>
+          </view>
+          <view class="uploaded-image" wx:else>
+            <image class="preview-image" src="{{formData.logo}}" mode="aspectFill" bindtap="previewLogo"></image>
+            <view class="image-actions">
+              <button class="action-btn" size="mini" bindtap="uploadLogo">重新上传</button>
+              <button class="action-btn delete" size="mini" bindtap="deleteLogo">删除</button>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="form-group">
+        <text class="label">社团横幅</text>
+        <view class="image-upload banner">
+          <view class="upload-box banner" bindtap="uploadBanner" wx:if="{{!formData.bannerImage}}">
+            <image class="upload-icon" src="{{cameraIcon}}" mode="aspectFit" wx:if="{{cameraIcon}}"></image>
+            <text class="upload-icon" wx:else>📷</text>
+            <text class="upload-text">上传横幅</text>
+          </view>
+          <view class="uploaded-image banner" wx:else>
+            <image class="preview-image banner" src="{{formData.bannerImage}}" mode="aspectFill" bindtap="previewBanner"></image>
+            <view class="image-actions">
+              <button class="action-btn" size="mini" bindtap="uploadBanner">重新上传</button>
+              <button class="action-btn delete" size="mini" bindtap="deleteBanner">删除</button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 联系方式 -->
+    <view class="form-section">
+      <view class="section-title">联系方式</view>
+      
+      <view class="form-group">
+        <text class="label">QQ群</text>
+        <textarea class="textarea" name="qq" placeholder="请输入QQ群号" value="{{formData.contactInfo.qq}}" bindinput="onContactChange" data-field="qq" type="number" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">微信群</text>
+        <textarea class="textarea" name="wechat" placeholder="请输入微信群号或二维码" value="{{formData.contactInfo.wechat}}" bindinput="onContactChange" data-field="wechat" />
+      </view>
+
+      <view class="form-group">
+        <text class="label">邮箱</text>
+        <textarea class="textarea" name="email" placeholder="请输入邮箱地址" value="{{formData.contactInfo.email}}" bindinput="onContactChange" data-field="email" />
+      </view>
+    </view>
+
+    <!-- 部门设置 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">部门设置</text>
+        <button class="add-btn" type="button" bindtap="addDepartment">+ 添加部门</button>
+      </view>
+      
+      <view class="department-list">
+        <view class="department-item" wx:for="{{formData.departments}}" wx:key="index" wx:for-index="idx">
+          <view class="department-header">
+            <text class="department-index">部门 {{idx + 1}}</text>
+            <button class="delete-dept-btn" size="mini" bindtap="deleteDepartment" data-index="{{idx}}" wx:if="{{formData.departments.length > 1}}">删除</button>
+          </view>
+          
+          <view class="form-group">
+            <text class="label required">部门名称</text>
+            <textarea class="textarea" placeholder="请输入部门名称" value="{{item.name}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="name" maxlength="20" />
+          </view>
+          
+          <view class="form-group">
+            <text class="label">部门描述</text>
+            <textarea class="textarea" placeholder="请输入部门描述" value="{{item.description}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="description" maxlength="100"></textarea>
+          </view>
+          
+          <view class="form-row">
+            <view class="form-group half">
+              <text class="label required">社员名额</text>
+              <textarea class="textarea" type="number" placeholder="必填" value="{{item.maxMembers}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="maxMembers" />
+            </view>
+            <view class="form-group half">
+              <text class="label required">干事名额</text>
+              <textarea class="textarea" type="number" placeholder="必填" value="{{item.maxOfficers}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="maxOfficers" />
+            </view>
+          </view>
+
+          <view class="form-group">
+            <text class="label">招募要求</text>
+            <textarea class="textarea" placeholder="请输入招募要求" value="{{item.requirements}}" bindinput="onDepartmentChange" data-index="{{idx}}" data-field="requirements" maxlength="100"></textarea>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <view class="submit-section">
+      <button class="submit-btn" form-type="submit" disabled="{{submitting}}">
+        {{submitting ? '创建中...' : '创建社团'}}
+      </button>
+    </view>
+  </form>
+</view> 

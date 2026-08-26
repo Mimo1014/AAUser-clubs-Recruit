@@ -1,0 +1,37 @@
+<view class="login-page">
+  <view class="bg-circle circle-1"></view>
+  <view class="bg-circle circle-2"></view>
+
+  <view class="card">
+    <view class="logo">🎓</view>
+    <view class="title-wrap">
+      <text class="title">百团大战</text>
+      <text class="subtitle">校园社团报名与管理平台</text>
+    </view>
+
+    <view class="features">
+      <view class="tag">快速报名</view>
+      <view class="tag">社团展示</view>
+      <view class="tag">管理员审核</view>
+    </view>
+
+    <view class="agreement-section">
+      <view class="agreement-row" bindtap="toggleAgreement">
+        <icon class="agreement-checkbox {{agreedToPolicy ? 'checked' : ''}}" type="{{agreedToPolicy ? 'success' : 'circle'}}" size="18"></icon>
+        <text class="agreement-text">我已阅读并同意</text>
+        <text class="agreement-link" catchtap="showUserAgreement">《用户服务协议》</text>
+        <text class="agreement-text">和</text>
+        <text class="agreement-link" catchtap="showPrivacyPolicy">《隐私政策》</text>
+      </view>
+    </view>
+
+    <button class="login-btn {{!agreedToPolicy ? 'disabled' : ''}}" hover-class="login-btn--hover" bindtap="getUserProfile" disabled="{{!agreedToPolicy}}">
+      微信一键登录
+    </button>
+    
+    <view class="skip-section">
+      <text class="skip-btn" bindtap="skipLogin">跳过登录，先看看</text>
+    </view>
+  </view>
+  <view class="card-glow"></view>
+</view> 

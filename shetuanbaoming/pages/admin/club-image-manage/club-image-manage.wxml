@@ -1,0 +1,42 @@
+<view class="container">
+  <view class="panel search-panel">
+    <view class="panel-title">社团列表</view>
+    <input class="search-input" placeholder="可按社团名称筛选" value="{{searchKeyword}}" bindinput="onSearchInput" />
+    <scroll-view class="club-list" scroll-y="true" wx:if="{{filteredClubs.length}}">
+      <view class="club-item {{selectedClubId === item._id ? 'active' : ''}}" wx:for="{{filteredClubs}}" wx:key="_id" data-id="{{item._id}}" bindtap="selectClub">
+        <text class="club-name">{{item.name}}</text>
+        <text class="club-meta">{{item.category || '未分类'}}</text>
+      </view>
+    </scroll-view>
+    <view class="empty-tip" wx:else>
+      <text>暂无可管理的社团</text>
+    </view>
+  </view>
+
+  <view class="panel" wx:if="{{selectedClubId}}">
+    <view class="panel-title">当前社团</view>
+    <view class="selected-club-name">{{selectedClubName}}</view>
+
+    <view class="image-grid">
+      <view class="image-card">
+        <text class="image-title">Logo</text>
+        <image class="preview-image" src="{{logoPreview || defaultLogo}}" mode="aspectFill"></image>
+        <view class="image-actions">
+          <button class="secondary-btn" bindtap="uploadLogo">上传 Logo</button>
+          <button class="ghost-btn" bindtap="clearLogo">清空</button>
+        </view>
+      </view>
+
+      <view class="image-card">
+        <text class="image-title">横幅</text>
+        <image class="preview-image banner" src="{{bannerPreview || defaultBanner}}" mode="aspectFill"></image>
+        <view class="image-actions">
+          <button class="secondary-btn" bindtap="uploadBanner">上传横幅</button>
+          <button class="ghost-btn" bindtap="clearBanner">清空</button>
+        </view>
+      </view>
+    </view>
+
+    <button class="save-btn" loading="{{saving}}" bindtap="saveImages">保存当前社团图片</button>
+  </view>
+</view>
