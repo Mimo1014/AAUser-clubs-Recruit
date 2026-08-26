@@ -1,0 +1,108 @@
+{
+  "pages": [
+    {
+      "path": "pages/login/login",
+      "style": {
+        "navigationBarTitleText": "管理员登录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/dashboard/dashboard",
+      "style": {
+        "navigationBarTitleText": "数据概览"
+      }
+    },
+    {
+      "path": "pages/applications/applications",
+      "style": {
+        "navigationBarTitleText": "申请管理",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/application-detail/application-detail",
+      "style": {
+        "navigationBarTitleText": "申请详情"
+      }
+    },
+    {
+      "path": "pages/clubs/clubs",
+      "style": {
+        "navigationBarTitleText": "社团管理",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/club-form/club-form",
+      "style": {
+        "navigationBarTitleText": "社团编辑"
+      }
+    },
+    {
+      "path": "pages/users/users",
+      "style": {
+        "navigationBarTitleText": "用户管理",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/statistics/statistics",
+      "style": {
+        "navigationBarTitleText": "数据统计"
+      }
+    },
+    {
+      "path": "pages/profile/profile",
+      "style": {
+        "navigationBarTitleText": "个人中心"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#7A7E83",
+    "selectedColor": "#3cc51f",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/dashboard/dashboard",
+        "iconPath": "static/tabbar/dashboard.png",
+        "selectedIconPath": "static/tabbar/dashboard-active.png",
+        "text": "概览"
+      },
+      {
+        "pagePath": "pages/applications/applications",
+        "iconPath": "static/tabbar/applications.png",
+        "selectedIconPath": "static/tabbar/applications-active.png",
+        "text": "审核"
+      },
+      {
+        "pagePath": "pages/clubs/clubs",
+        "iconPath": "static/tabbar/clubs.png",
+        "selectedIconPath": "static/tabbar/clubs-active.png",
+        "text": "社团"
+      },
+      {
+        "pagePath": "pages/statistics/statistics",
+        "iconPath": "static/tabbar/statistics.png",
+        "selectedIconPath": "static/tabbar/statistics-active.png",
+        "text": "统计"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "iconPath": "static/tabbar/profile.png",
+        "selectedIconPath": "static/tabbar/profile-active.png",
+        "text": "我的"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "社团报名管理系统",
+    "navigationBarBackgroundColor": "#F8F8F8",
+    "backgroundColor": "#F8F8F8"
+  }
+}
+
+

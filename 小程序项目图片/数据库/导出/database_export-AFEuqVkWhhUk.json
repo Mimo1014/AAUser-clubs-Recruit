@@ -1,0 +1,1 @@
+{"_id":"ObjectId","approvedMembers":"Number","approvedOfficers":"Number","clubId":"String","createTime":"Date","date":"String","memberApplications":"Number","officerApplications":"Number","totalApplications":"Number"}
